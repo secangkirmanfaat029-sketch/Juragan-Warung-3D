@@ -1334,13 +1334,11 @@
     camera.up.set(0, 1, 0);
     camera.position.copy(CAM_POS_MENU);
 
-    // Camera Yaw Control (Left / Center / Right)
     const YAW_PRESETS = { left: 0.72, center: 0, right: -0.72 };
     let currentViewName = 'center';
     let targetYaw = 0;
     let currentYaw = 0;
 
-    // Lights
     const hemiLight = new THREE.HemisphereLight(0xffffff, 0x334155, 0.85);
     scene.add(hemiLight);
 
@@ -1353,7 +1351,6 @@
     shopBulb.position.set(0, 2.65, 0.2);
     scene.add(shopBulb);
 
-    // Ground, Sidewalk & Road
     const groundMat = new THREE.MeshLambertMaterial({ color: 0x4d7c0f });
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), groundMat);
     ground.rotation.x = -Math.PI / 2;
@@ -1655,100 +1652,189 @@
       streetLights.push(pt);
     });
 
-    // ==================== DETAILED MOTORCYCLE + HUMAN RIDER BUILDER ====================
+    // ==================== SCULPTED MOTORCYCLE + HUMAN RIDER BUILDER ====================
     function buildDetailedMotorRider(bikeHex, jacketHex, helmetHex, hasBox = false) {
       const g = new THREE.Group();
-      const bikeMat = new THREE.MeshLambertMaterial({ color: bikeHex });
+      const bikeMat = new THREE.MeshPhongMaterial({ color: bikeHex, shininess: 65 });
       const tireMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
-      const rimMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
+      const rimMat = new THREE.MeshPhongMaterial({ color: 0xcbd5e1, shininess: 80 });
       const darkMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+      const jacketMat = new THREE.MeshLambertMaterial({ color: jacketHex });
+      const gloveMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
 
-      [-0.52, 0.52].forEach(wx => {
-        const tire = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.075, 10, 18), tireMat);
-        tire.position.set(wx, 0.24, 0);
-        g.add(tire);
+      // Roda Depan & Belakang berpelek & jari-jari/tengah
+      [-0.54, 0.54].forEach(wx => {
+        const wheelGroup = new THREE.Group();
+        wheelGroup.position.set(wx, 0.25, 0);
 
-        const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.08, 12), rimMat);
-        rim.rotation.x = Math.PI / 2;
-        rim.position.set(wx, 0.24, 0);
-        g.add(rim);
+        const tire = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.078, 12, 22), tireMat);
+        wheelGroup.add(tire);
+
+        const rimOuter = new THREE.Mesh(new THREE.TorusGeometry(0.155, 0.022, 10, 18), rimMat);
+        wheelGroup.add(rimOuter);
+
+        const hub = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.065, 0.09, 12), rimMat);
+        hub.rotation.x = Math.PI / 2;
+        wheelGroup.add(hub);
+
+        g.add(wheelGroup);
       });
 
-      const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.24, 0.34), bikeMat);
-      lowerBody.position.set(-0.02, 0.44, 0);
-      g.add(lowerBody);
+      // Dek kaki & bodi tengah ergonomis
+      const floorDeck = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.08, 0.34), darkMat);
+      floorDeck.position.set(0.12, 0.34, 0);
+      g.add(floorDeck);
 
-      const frontFairing = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.46, 0.36), bikeMat);
-      frontFairing.position.set(0.36, 0.62, 0);
-      frontFairing.rotation.z = -0.25;
-      g.add(frontFairing);
+      const underBody = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.18, 0.28), bikeMat);
+      underBody.position.set(-0.08, 0.44, 0);
+      g.add(underBody);
 
-      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.11, 0.32), darkMat);
-      seat.position.set(-0.18, 0.62, 0);
-      g.add(seat);
+      // Faring depan aerodinamis
+      const frontCowling = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, 0.48, 14), bikeMat);
+      frontCowling.scale.set(0.82, 1, 1.05);
+      frontCowling.position.set(0.38, 0.62, 0);
+      frontCowling.rotation.z = -0.34;
+      g.add(frontCowling);
 
-      const handleBar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.64, 10), rimMat);
+      const frontBeak = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.14, 0.26), bikeMat);
+      frontBeak.position.set(0.5, 0.78, 0);
+      frontBeak.rotation.z = -0.45;
+      g.add(frontBeak);
+
+      // Jok berkontur
+      const seatRear = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.12, 0.3), darkMat);
+      seatRear.position.set(-0.26, 0.63, 0);
+      seatRear.rotation.z = 0.08;
+      g.add(seatRear);
+
+      const seatFront = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.1, 0.26), darkMat);
+      seatFront.position.set(-0.02, 0.6, 0);
+      g.add(seatFront);
+
+      // Stang & Spion
+      const stem = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.038, 0.28, 10), darkMat);
+      stem.position.set(0.36, 0.86, 0);
+      stem.rotation.z = 0.22;
+      g.add(stem);
+
+      const handleBar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.66, 10), rimMat);
       handleBar.rotation.x = Math.PI / 2;
-      handleBar.position.set(0.34, 0.92, 0);
+      handleBar.position.set(0.32, 0.96, 0);
       g.add(handleBar);
 
-      [-0.24, 0.24].forEach(mz => {
-        const mirrorStem = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.18, 8), rimMat);
-        mirrorStem.position.set(0.36, 1.01, mz);
+      [-0.26, 0.26].forEach(mz => {
+        const grip = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.12, 10), gloveMat);
+        grip.rotation.x = Math.PI / 2;
+        grip.position.set(0.32, 0.96, mz * 1.12);
+        g.add(grip);
+
+        const mirrorStem = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.17, 8), rimMat);
+        mirrorStem.position.set(0.35, 1.05, mz);
         g.add(mirrorStem);
 
-        const mirrorHead = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.12), darkMat);
-        mirrorHead.position.set(0.36, 1.1, mz);
+        const mirrorHead = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.065, 0.13), darkMat);
+        mirrorHead.position.set(0.35, 1.14, mz);
         g.add(mirrorHead);
       });
 
-      const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.58, 10), rimMat);
+      const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.058, 0.56, 12), rimMat);
       exhaust.rotation.z = Math.PI / 2;
-      exhaust.position.set(-0.34, 0.36, -0.2);
+      exhaust.position.set(-0.34, 0.36, -0.21);
       g.add(exhaust);
 
-      const headLight = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-      headLight.position.set(0.53, 0.78, 0);
+      const headLight = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+      headLight.position.set(0.55, 0.79, 0);
       g.add(headLight);
 
-      const riderJacket = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 0.48, 14), new THREE.MeshLambertMaterial({ color: jacketHex }));
-      riderJacket.position.set(-0.06, 0.92, 0);
-      riderJacket.rotation.z = 0.16;
-      g.add(riderJacket);
+      // Pengendara Manusia Anatomis Sederhana (Bahu, Dada, Pinggang, Paha, Betis, Tangan, Helm Bervisor)
+      const riderGroup = new THREE.Group();
+      riderGroup.position.set(-0.08, 0.65, 0);
 
-      const riderPants = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.18, 0.34), darkMat);
-      riderPants.position.set(0.04, 0.66, 0);
-      g.add(riderPants);
+      const hip = new THREE.Mesh(new THREE.SphereGeometry(0.16, 14, 12), darkMat);
+      hip.scale.set(0.92, 0.72, 1.12);
+      hip.position.set(0, 0.06, 0);
+      riderGroup.add(hip);
 
-      [-0.18, 0.18].forEach(az => {
-        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.38, 10), new THREE.MeshLambertMaterial({ color: jacketHex }));
-        arm.position.set(0.16, 0.98, az);
-        arm.rotation.z = -0.85;
-        g.add(arm);
+      const chest = new THREE.Mesh(new THREE.CylinderGeometry(0.185, 0.15, 0.38, 16), jacketMat);
+      chest.scale.set(0.86, 1, 1.18);
+      chest.position.set(0.03, 0.31, 0);
+      chest.rotation.z = -0.18;
+      riderGroup.add(chest);
+
+      const collar = new THREE.Mesh(new THREE.TorusGeometry(0.11, 0.03, 8, 14), jacketMat);
+      collar.rotation.x = Math.PI / 2;
+      collar.position.set(0.07, 0.49, 0);
+      riderGroup.add(collar);
+
+      // Kaki duduk di dek/pijakan
+      [-0.14, 0.14].forEach(lz => {
+        const thigh = new THREE.Mesh(new THREE.CylinderGeometry(0.068, 0.056, 0.32, 12), darkMat);
+        thigh.position.set(0.15, 0.02, lz);
+        thigh.rotation.z = 1.18;
+        riderGroup.add(thigh);
+
+        const calf = new THREE.Mesh(new THREE.CylinderGeometry(0.056, 0.045, 0.3, 12), darkMat);
+        calf.position.set(0.24, -0.16, lz * 1.05);
+        calf.rotation.z = -0.15;
+        riderGroup.add(calf);
+
+        const boot = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.075, 0.1), gloveMat);
+        boot.position.set(0.27, -0.31, lz * 1.05);
+        riderGroup.add(boot);
+
+        // Lengan memegang stang
+        const shoulderCap = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 12), jacketMat);
+        shoulderCap.position.set(0.07, 0.45, lz * 1.38);
+        riderGroup.add(shoulderCap);
+
+        const upperArm = new THREE.Mesh(new THREE.CylinderGeometry(0.054, 0.048, 0.24, 10), jacketMat);
+        upperArm.position.set(0.18, 0.38, lz * 1.48);
+        upperArm.rotation.z = 1.05;
+        riderGroup.add(upperArm);
+
+        const foreArm = new THREE.Mesh(new THREE.CylinderGeometry(0.048, 0.042, 0.24, 10), jacketMat);
+        foreArm.position.set(0.32, 0.33, lz * 1.56);
+        foreArm.rotation.z = 1.38;
+        riderGroup.add(foreArm);
+
+        const hand = new THREE.Mesh(new THREE.SphereGeometry(0.048, 10, 10), gloveMat);
+        hand.position.set(0.4, 0.31, lz * 1.62);
+        riderGroup.add(hand);
       });
 
+      // Helm bervisor & garis crest
       const helmetGroup = new THREE.Group();
-      helmetGroup.position.set(0.02, 1.34, 0);
+      helmetGroup.position.set(0.1, 0.67, 0);
 
-      const helmetShell = new THREE.Mesh(new THREE.SphereGeometry(0.195, 16, 16), new THREE.MeshLambertMaterial({ color: helmetHex }));
+      const helmetShell = new THREE.Mesh(new THREE.SphereGeometry(0.195, 18, 18), new THREE.MeshPhongMaterial({ color: helmetHex, shininess: 70 }));
+      helmetShell.scale.set(1.06, 1.02, 0.98);
       helmetGroup.add(helmetShell);
 
+      const helmetCrest = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.032, 0.045), rimMat);
+      helmetCrest.position.set(0.01, 0.18, 0);
+      helmetGroup.add(helmetCrest);
+
       const visor = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.2, 0.2, 0.11, 14, 1, true, -0.65, 1.3),
-        new THREE.MeshPhongMaterial({ color: 0x0f172a, transparent: true, opacity: 0.75, side: THREE.DoubleSide })
+        new THREE.CylinderGeometry(0.202, 0.202, 0.115, 16, 1, true, -0.68, 1.36),
+        new THREE.MeshPhongMaterial({ color: 0x0f172a, transparent: true, opacity: 0.78, side: THREE.DoubleSide, shininess: 110 })
       );
       visor.rotation.y = Math.PI / 2;
-      visor.position.set(0.02, 0.01, 0);
+      visor.position.set(0.025, 0.01, 0);
       helmetGroup.add(visor);
 
-      g.add(helmetGroup);
+      riderGroup.add(helmetGroup);
+      g.add(riderGroup);
 
       if (hasBox) {
+        const rack = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.05, 0.38), rimMat);
+        rack.position.set(-0.56, 0.62, 0);
+        g.add(rack);
+
         const boxMesh = new THREE.Mesh(
-          new THREE.BoxGeometry(0.56, 0.48, 0.5),
+          new THREE.BoxGeometry(0.54, 0.44, 0.48),
           new THREE.MeshBasicMaterial({ map: makeLabelTexture('#d97706', '#fef08a', 'PAKET', 'KULAKAN', '#ffffff') })
         );
-        boxMesh.position.set(-0.56, 0.88, 0);
+        boxMesh.position.set(-0.56, 0.86, 0);
         boxMesh.userData = { isCourierBox: true };
         g.add(boxMesh);
       }
@@ -1756,10 +1842,71 @@
       return g;
     }
 
-    // ==================== PASSING TRAFFIC VEHICLES ====================
+    // ==================== SCULPTED TRAFFIC VEHICLES ====================
     const trafficVehicles = [];
     const CAR_COLORS = [0xef4444, 0x3b82f6, 0xfacc15, 0xf8fafc, 0x10b981, 0x8b5cf6];
     const BIKE_COLORS = [0xef4444, 0x2563eb, 0xf59e0b, 0x10b981];
+
+    function buildDetailedCar(carHex) {
+      const car = new THREE.Group();
+      const paintMat = new THREE.MeshPhongMaterial({ color: carHex, shininess: 70 });
+      const glassMat = new THREE.MeshPhongMaterial({ color: 0x0f172a, shininess: 110 });
+      const tireMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
+      const rimMat = new THREE.MeshPhongMaterial({ color: 0xcbd5e1, shininess: 85 });
+
+      // Bodi bawah & kap depan melandai
+      const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(2.85, 0.48, 1.38), paintMat);
+      lowerBody.position.set(0, 0.44, 0);
+      car.add(lowerBody);
+
+      const hoodSlope = new THREE.Mesh(new THREE.BoxGeometry(0.85, 0.22, 1.32), paintMat);
+      hoodSlope.position.set(0.95, 0.66, 0);
+      hoodSlope.rotation.z = -0.22;
+      car.add(hoodSlope);
+
+      const trunkSlope = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.2, 1.3), paintMat);
+      trunkSlope.position.set(-1.05, 0.65, 0);
+      trunkSlope.rotation.z = 0.2;
+      car.add(trunkSlope);
+
+      // Kabin atas & kaca depan/belakang
+      const cabinRoof = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.1, 1.18), paintMat);
+      cabinRoof.position.set(-0.1, 1.14, 0);
+      car.add(cabinRoof);
+
+      const cabinGlass = new THREE.Mesh(new THREE.BoxGeometry(1.52, 0.42, 1.14), glassMat);
+      cabinGlass.position.set(-0.1, 0.91, 0);
+      car.add(cabinGlass);
+
+      // 4 Roda berpelek
+      [[-0.92, -0.71], [0.92, -0.71], [-0.92, 0.71], [0.92, 0.71]].forEach(([wx, wz]) => {
+        const wheelGroup = new THREE.Group();
+        wheelGroup.position.set(wx, 0.28, wz);
+
+        const tire = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.22, 16), tireMat);
+        tire.rotation.x = Math.PI / 2;
+        wheelGroup.add(tire);
+
+        const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.23, 12), rimMat);
+        rim.rotation.x = Math.PI / 2;
+        wheelGroup.add(rim);
+
+        car.add(wheelGroup);
+      });
+
+      // Lampu depan & belakang
+      [-0.46, 0.46].forEach(lz => {
+        const hl = new THREE.Mesh(new THREE.SphereGeometry(0.095, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+        hl.position.set(1.43, 0.52, lz);
+        car.add(hl);
+
+        const tl = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, 0.22), new THREE.MeshBasicMaterial({ color: 0xef4444 }));
+        tl.position.set(-1.43, 0.54, lz);
+        car.add(tl);
+      });
+
+      return car;
+    }
 
     function createVehicle(isMotorcycle, dir) {
       const g = new THREE.Group();
@@ -1770,28 +1917,7 @@
         const motor = buildDetailedMotorRider(bCol, 0x1e293b, 0xfbbf24, false);
         g.add(motor);
       } else {
-        const bodyMat = new THREE.MeshLambertMaterial({ color });
-        const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.66, 1.32), bodyMat);
-        chassis.position.y = 0.52;
-        g.add(chassis);
-
-        const cabin = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.56, 1.18), new THREE.MeshLambertMaterial({ color: 0xe2e8f0 }));
-        cabin.position.set(-0.15, 1.1, 0);
-        g.add(cabin);
-
-        [[-0.85, -0.68], [0.85, -0.68], [-0.85, 0.68], [0.85, 0.68]].forEach(([wx, wz]) => {
-          const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.2, 14), new THREE.MeshLambertMaterial({ color: 0x0f172a }));
-          wheel.rotation.x = Math.PI / 2;
-          wheel.position.set(wx, 0.28, wz);
-          g.add(wheel);
-        });
-
-        const headLight = new THREE.Mesh(
-          new THREE.SphereGeometry(0.11),
-          new THREE.MeshBasicMaterial({ color: 0xfef08a })
-        );
-        headLight.position.set(1.36, 0.55, 0);
-        g.add(headLight);
+        g.add(buildDetailedCar(color));
       }
 
       g.rotation.y = dir === 1 ? 0 : Math.PI;
@@ -2132,7 +2258,7 @@
     backpackMesh.visible = false;
     customerGroup.add(backpackMesh);
 
-    customerGroup.position.set(-14, 0, -7.2);
+    customerGroup.position.set(-24, 0, -7.25);
     customerGroup.visible = false;
     scene.add(customerGroup);
 
@@ -2171,8 +2297,9 @@
       const tpl = CUSTOMERS_POOL[Math.floor(Math.random() * CUSTOMERS_POOL.length)];
       applyCharacterAppearance(tpl);
 
+      // Mulai dari jauh di luar pandangan samping kiri atau kanan persis seperti alur keluarnya
       customerSideDir = Math.random() < 0.5 ? -1 : 1;
-      const startX = customerSideDir * -13.5;
+      const startX = customerSideDir * -24;
       customerGroup.position.set(startX, 0, -7.25);
       customerGroup.rotation.y = customerSideDir === -1 ? Math.PI / 2 : -Math.PI / 2;
       customerGroup.visible = true;
@@ -2875,7 +3002,7 @@
           customerGroup.position.x += customerExitDir * 3.2 * dt;
           animateWalkingLimbs(now);
 
-          if (Math.abs(customerGroup.position.x) >= 14.5) {
+          if (Math.abs(customerGroup.position.x) >= 24.5) {
             customerGroup.visible = false;
             resetLimbsPose();
             customerWalkState = 'none';
