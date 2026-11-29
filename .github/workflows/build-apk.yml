@@ -15,18 +15,27 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: '22'
 
-      - name: Setup Java JDK 17
+      - name: Setup Java JDK 21
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
-          java-version: '17'
+          java-version: '21'
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
 
       - name: Install Capacitor & Bikin Project Android
         run: |
           npm install
-          npx cap init "Juragan Warung 3D" "com.juragan.warung3d" --web-dir www
+          cat << 'EOF' > capacitor.config.json
+          {
+            "appId": "com.juragan.warung3d",
+            "appName": "Juragan Warung 3D",
+            "webDir": "www"
+          }
+          EOF
           npx cap add android
 
       - name: Kunci Layar Otomatis Landscape
