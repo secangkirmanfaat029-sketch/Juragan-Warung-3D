@@ -1177,6 +1177,7 @@
   <div id="toast">Notifikasi</div>
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <script>
     // ==================== AUDIO SYNTHESIZER ====================
     let soundEnabled = true;
@@ -1287,6 +1288,81 @@
       toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
     }
 
+    // ==================== ASSET LOADER (.GLB & TEXTURES WITH SAFE FALLBACK) ====================
+    const ASSET_PATHS = {
+      models: {
+        customerWarga: './assets/models/customer_warga.glb',
+        courierBike: './assets/models/courier_bike.glb',
+        trafficCar: './assets/models/traffic_car.glb',
+        fridgeDrink: './assets/models/fridge_drink.glb'
+      },
+      textures: {
+        roadAsphalt: './assets/textures/road_asphalt.jpg',
+        floorTile: './assets/textures/floor_tile.jpg',
+        woodPlank: './assets/textures/wood_plank.jpg',
+        roofTile: './assets/textures/roof_tile.jpg'
+      }
+    };
+
+    const loadedGLTFTemplates = {};
+    const gltfLoader = typeof THREE.GLTFLoader === 'function' ? new THREE.GLTFLoader() : null;
+    const texLoader = new THREE.TextureLoader();
+
+    function loadExternalGLTF(key, url, onLoaded) {
+      if (!gltfLoader || !url) return;
+      gltfLoader.load(
+        url,
+        (gltf) => {
+          if (gltf && gltf.scene) {
+            gltf.scene.traverse((child) => {
+              if (child.isMesh) {
+                child.castShadow = true;
+                child.receiveShadow = true;
+              }
+            });
+            loadedGLTFTemplates[key] = gltf.scene;
+            if (typeof onLoaded === 'function') onLoaded(gltf.scene);
+          }
+        },
+        undefined,
+        () => {
+          // Aman: file belum di-upload atau belum tersedia, fallback tetap dipakai
+        }
+      );
+    }
+
+    function applyExternalTexture(url, targetMat, repeatX = 1, repeatY = 1) {
+      if (!url || !targetMat) return;
+      texLoader.load(
+        url,
+        (tex) => {
+          tex.wrapS = THREE.RepeatWrapping;
+          tex.wrapT = THREE.RepeatWrapping;
+          tex.repeat.set(repeatX, repeatY);
+          tex.needsUpdate = true;
+          targetMat.map = tex;
+          targetMat.color.setHex(0xffffff);
+          targetMat.needsUpdate = true;
+        },
+        undefined,
+        () => {
+          // Aman: tekstur eksternal belum ada, tetap pakai material bawaan
+        }
+      );
+    }
+
+    function fitModelToHeight(obj, desiredHeight) {
+      const box = new THREE.Box3().setFromObject(obj);
+      const size = new THREE.Vector3();
+      box.getSize(size);
+      if (size.y > 0.001) {
+        const scale = desiredHeight / size.y;
+        obj.scale.multiplyScalar(scale);
+        const updated = new THREE.Box3().setFromObject(obj);
+        obj.position.y -= updated.min.y;
+      }
+    }
+
     // ==================== PROCEDURAL TEXTURES ====================
     function makeLabelTexture(bg, accent, title, sub, textColor = '#ffffff') {
       const c = document.createElement('canvas');
@@ -1392,10 +1468,8 @@
     sidewalkAcross.position.set(0, 0.04, -7.45);
     scene.add(sidewalkAcross);
 
-    const road = new THREE.Mesh(
-      new THREE.PlaneGeometry(90, 4.2),
-      new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.92 })
-    );
+    const roadMat = new THREE.MeshStandardMaterial({ color: 0x292524, roughness: 0.92 });
+    const road = new THREE.Mesh(new THREE.PlaneGeometry(90, 4.2), roadMat);
     road.rotation.x = -Math.PI / 2;
     road.position.set(0, 0.02, -4.7);
     scene.add(road);
@@ -1476,8 +1550,9 @@
     const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.72 });
     const counterMat = new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.45 });
     const tileRoofMat = new THREE.MeshStandardMaterial({ color: 0x9a3412, roughness: 0.78 });
+    const floorMat = new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.7 });
 
-    const floorMesh = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.12, 4.2), new THREE.MeshStandardMaterial({ color: 0xd6d3d1, roughness: 0.7 }));
+    const floorMesh = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.12, 4.2), floorMat);
     floorMesh.position.set(0, 0.06, 0.4);
     floorMesh.receiveShadow = true;
     warungGroup.add(floorMesh);
@@ -1495,7 +1570,6 @@
     rightWall.position.set(2.52, 1.55, 0.4);
     warungGroup.add(rightWall);
 
-    // Atap + Barisan Genteng Tanah Liat
     const roof = new THREE.Mesh(new THREE.BoxGeometry(5.65, 0.18, 4.8), tileRoofMat);
     roof.position.set(0, 3.15, 0.35);
     roof.castShadow = true;
@@ -1513,7 +1587,6 @@
       }
     }
 
-    // Kanopi Garis Warung di Depan
     for (let i = 0; i < 10; i++) {
       const stripe = new THREE.Mesh(
         new THREE.BoxGeometry(0.52, 0.08, 1.15),
@@ -1552,25 +1625,26 @@
       }
     }
 
-    // Kulkas / Display Minuman Hangat di Sudut Belakang Kiri
     const fridgeGroup = new THREE.Group();
     fridgeGroup.position.set(-1.68, 0.12, 1.92);
+
+    const fridgeFallbackGroup = new THREE.Group();
     const fridgeBody = new THREE.Mesh(
       new THREE.BoxGeometry(0.88, 1.85, 0.64),
       new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4, metalness: 0.2 })
     );
     fridgeBody.position.y = 0.925;
-    fridgeGroup.add(fridgeBody);
+    fridgeFallbackGroup.add(fridgeBody);
 
     const fridgeGlass = new THREE.Mesh(
       new THREE.BoxGeometry(0.72, 1.32, 0.05),
       new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.42, roughness: 0.1 })
     );
     fridgeGlass.position.set(0, 1.05, -0.32);
-    fridgeGroup.add(fridgeGlass);
+    fridgeFallbackGroup.add(fridgeGlass);
+    fridgeGroup.add(fridgeFallbackGroup);
     warungGroup.add(fridgeGroup);
 
-    // Main Cashier Counter
     const counterBase = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.96, 0.85), woodMat);
     counterBase.position.set(0, 0.48, -0.85);
     counterBase.castShadow = true;
@@ -1630,7 +1704,7 @@
       g.add(back);
 
       [0.18, 1.12, 2.08].forEach(y => {
-        const plank = new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.07, 0.52), new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.65 }));
+        const plank = new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.07, 0.52), woodMat);
         plank.position.set(0, y, 0);
         plank.receiveShadow = true;
         g.add(plank);
@@ -1963,18 +2037,32 @@
       const g = new THREE.Group();
       const color = CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)];
 
+      const fallbackHolder = new THREE.Group();
       if (isMotorcycle) {
         const bCol = BIKE_COLORS[Math.floor(Math.random() * BIKE_COLORS.length)];
-        const motor = buildDetailedMotorRider(bCol, 0x1e293b, 0xfbbf24, false);
-        g.add(motor);
+        fallbackHolder.add(buildDetailedMotorRider(bCol, 0x1e293b, 0xfbbf24, false));
       } else {
-        g.add(buildDetailedCar(color));
+        fallbackHolder.add(buildDetailedCar(color));
+      }
+      g.add(fallbackHolder);
+
+      if (!isMotorcycle && loadedGLTFTemplates.trafficCar) {
+        fallbackHolder.visible = false;
+        const gltfCar = loadedGLTFTemplates.trafficCar.clone(true);
+        fitModelToHeight(gltfCar, 1.32);
+        g.add(gltfCar);
       }
 
       g.rotation.y = dir === 1 ? 0 : Math.PI;
       g.position.set(dir === 1 ? -32 : 32, 0, dir === 1 ? -5.55 : -3.85);
       scene.add(g);
-      return { mesh: g, dir, speed: (isMotorcycle ? 7.2 : 6.0) + Math.random() * 2.2 };
+      return {
+        mesh: g,
+        isMotorcycle,
+        fallbackHolder,
+        dir,
+        speed: (isMotorcycle ? 7.2 : 6.0) + Math.random() * 2.2
+      };
     }
 
     for (let i = 0; i < 4; i++) {
@@ -1985,10 +2073,12 @@
     }
 
     // ==================== COURIER MOTORCYCLE 3D ====================
-    const courierGroup = buildDetailedMotorRider(0x0284c7, 0x0369a1, 0x38bdf8, true);
-    courierGroup.position.set(-25, 0, -2.25);
-    courierGroup.visible = false;
-    scene.add(courierGroup);
+    const courierRoot = new THREE.Group();
+    const courierFallback = buildDetailedMotorRider(0x0284c7, 0x0369a1, 0x38bdf8, true);
+    courierRoot.add(courierFallback);
+    courierRoot.position.set(-25, 0, -2.25);
+    courierRoot.visible = false;
+    scene.add(courierRoot);
 
     // ==================== 3D STOCK ITEMS MESHES & RAYCASTING ====================
     const clickableMeshes = [];
@@ -2148,6 +2238,8 @@
 
     // ==================== REALISTIC STYLIZED 3D HUMAN CHARACTER ====================
     const customerGroup = new THREE.Group();
+    const customerFallbackGroup = new THREE.Group();
+    customerGroup.add(customerFallbackGroup);
 
     const skinMat = new THREE.MeshLambertMaterial({ color: 0xf1b88a });
     const shirtMat = new THREE.MeshLambertMaterial({ color: 0x16a34a });
@@ -2163,7 +2255,7 @@
     const leftShoe = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.1, 0.26), shoeMat);
     leftShoe.position.set(0, -0.66, 0.04);
     leftLegPivot.add(leftShoe);
-    customerGroup.add(leftLegPivot);
+    customerFallbackGroup.add(leftLegPivot);
 
     const rightLegPivot = new THREE.Group();
     rightLegPivot.position.set(0.13, 0.72, 0);
@@ -2173,21 +2265,21 @@
     const rightShoe = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.1, 0.26), shoeMat);
     rightShoe.position.set(0, -0.66, 0.04);
     rightLegPivot.add(rightShoe);
-    customerGroup.add(rightLegPivot);
+    customerFallbackGroup.add(rightLegPivot);
 
     const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.18, 0.16, 16), pantsMat);
     pelvis.position.y = 0.76;
-    customerGroup.add(pelvis);
+    customerFallbackGroup.add(pelvis);
 
     const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.19, 0.56, 18), shirtMat);
     torso.scale.set(1.12, 1, 0.74);
     torso.position.y = 1.1;
-    customerGroup.add(torso);
+    customerFallbackGroup.add(torso);
 
     const shoulders = new THREE.Mesh(new THREE.SphereGeometry(0.25, 16, 12), shirtMat);
     shoulders.scale.set(1.18, 0.52, 0.74);
     shoulders.position.y = 1.35;
-    customerGroup.add(shoulders);
+    customerFallbackGroup.add(shoulders);
 
     const leftArmPivot = new THREE.Group();
     leftArmPivot.position.set(-0.31, 1.34, 0);
@@ -2199,7 +2291,7 @@
     const leftHand = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 12), skinMat);
     leftHand.position.y = -0.49;
     leftArmPivot.add(leftHand);
-    customerGroup.add(leftArmPivot);
+    customerFallbackGroup.add(leftArmPivot);
 
     const rightArmPivot = new THREE.Group();
     rightArmPivot.position.set(0.31, 1.34, 0);
@@ -2211,15 +2303,15 @@
     const rightHand = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 12), skinMat);
     rightHand.position.y = -0.49;
     rightArmPivot.add(rightHand);
-    customerGroup.add(rightArmPivot);
+    customerFallbackGroup.add(rightArmPivot);
 
     const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.14, 14), skinMat);
     neck.position.y = 1.44;
-    customerGroup.add(neck);
+    customerFallbackGroup.add(neck);
 
     const headGroup = new THREE.Group();
     headGroup.position.set(0, 1.66, 0);
-    customerGroup.add(headGroup);
+    customerFallbackGroup.add(headGroup);
 
     const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.21, 20, 20), skinMat);
     headMesh.scale.set(0.92, 1.05, 0.96);
@@ -2307,11 +2399,55 @@
     );
     backpackMesh.position.set(0, 1.12, -0.22);
     backpackMesh.visible = false;
-    customerGroup.add(backpackMesh);
+    customerFallbackGroup.add(backpackMesh);
+
+    const customerGLTFHolder = new THREE.Group();
+    customerGLTFHolder.visible = false;
+    customerGroup.add(customerGLTFHolder);
 
     customerGroup.position.set(-24, 0, -7.25);
     customerGroup.visible = false;
     scene.add(customerGroup);
+
+    // ==================== KICK OFF EXTERNAL ASSETS LOADING ====================
+    applyExternalTexture(ASSET_PATHS.textures.roadAsphalt, roadMat, 18, 1);
+    applyExternalTexture(ASSET_PATHS.textures.floorTile, floorMat, 4, 4);
+    applyExternalTexture(ASSET_PATHS.textures.woodPlank, woodMat, 2, 2);
+    applyExternalTexture(ASSET_PATHS.textures.roofTile, tileRoofMat, 6, 6);
+
+    loadExternalGLTF('customerWarga', ASSET_PATHS.models.customerWarga, (tplScene) => {
+      customerFallbackGroup.visible = false;
+      customerGLTFHolder.visible = true;
+      while (customerGLTFHolder.children.length > 0) customerGLTFHolder.remove(customerGLTFHolder.children[0]);
+      const inst = tplScene.clone(true);
+      fitModelToHeight(inst, 1.65);
+      customerGLTFHolder.add(inst);
+    });
+
+    loadExternalGLTF('courierBike', ASSET_PATHS.models.courierBike, (tplScene) => {
+      courierFallback.visible = false;
+      const inst = tplScene.clone(true);
+      fitModelToHeight(inst, 1.45);
+      courierRoot.add(inst);
+    });
+
+    loadExternalGLTF('trafficCar', ASSET_PATHS.models.trafficCar, (tplScene) => {
+      trafficVehicles.forEach(v => {
+        if (!v.isMotorcycle) {
+          v.fallbackHolder.visible = false;
+          const inst = tplScene.clone(true);
+          fitModelToHeight(inst, 1.32);
+          v.mesh.add(inst);
+        }
+      });
+    });
+
+    loadExternalGLTF('fridgeDrink', ASSET_PATHS.models.fridgeDrink, (tplScene) => {
+      fridgeFallbackGroup.visible = false;
+      const inst = tplScene.clone(true);
+      fitModelToHeight(inst, 1.85);
+      fridgeGroup.add(inst);
+    });
 
     const CUSTOMERS_POOL = [
       { id: 'ojol', name: 'Kang Ujang', role: 'Driver Ojol', avatar: '🛵', shirt: 0x16a34a, pants: 0x1e293b, skin: 0xe0a170, hair: 0x1e293b, quote: 'Sat-set ya Bang, lagi ngejar tupo nih!' },
@@ -2477,7 +2613,7 @@
         raycaster.setFromCamera(pointer, camera);
 
         if (courierOrder && courierOrder.arrived) {
-          const hitCourier = raycaster.intersectObjects(courierGroup.children, true);
+          const hitCourier = raycaster.intersectObjects(courierRoot.children, true);
           if (hitCourier.length > 0) {
             receiveCourierDelivery();
             return;
@@ -2666,8 +2802,8 @@
         state.stock[id] = Math.min(ITEMS_CONFIG[id].max, (state.stock[id] || 0) + qty);
       });
       courierOrder = null;
-      courierGroup.visible = false;
-      courierGroup.position.x = -25;
+      courierRoot.visible = false;
+      courierRoot.position.x = -25;
       document.getElementById('courier-banner').classList.add('hidden');
       playCash();
       rebuildStockMeshes();
@@ -2851,7 +2987,7 @@
         customerWalkState = 'none';
         customerGroup.visible = false;
         courierOrder = null;
-        courierGroup.visible = false;
+        courierRoot.visible = false;
         saveGame();
         closeModal('modal-name');
         playCash();
@@ -3063,18 +3199,18 @@
         const cText = document.getElementById('courier-text');
         if (courierOrder) {
           cBanner.classList.remove('hidden');
-          courierGroup.visible = true;
+          courierRoot.visible = true;
 
           if (!courierOrder.arrived) {
             courierOrder.timer -= dt;
             const targetX = 1.65;
-            if (courierGroup.position.x < targetX) {
-              courierGroup.position.x = Math.min(targetX, courierGroup.position.x + dt * 4.2);
+            if (courierRoot.position.x < targetX) {
+              courierRoot.position.x = Math.min(targetX, courierRoot.position.x + dt * 4.2);
             }
             cBanner.classList.remove('arrived');
             cText.textContent = `🛵 Kurir sedang menuju warung (${Math.ceil(Math.max(1, courierOrder.timer))}d)...`;
 
-            if (courierOrder.timer <= 0 && courierGroup.position.x >= targetX - 0.05) {
+            if (courierOrder.timer <= 0 && courierRoot.position.x >= targetX - 0.05) {
               courierOrder.arrived = true;
               playHorn();
             }
