@@ -1305,7 +1305,7 @@
     etalaseShelf.position.set(-0.92, 1.28, -0.82);
     warungGroup.add(etalaseShelf);
 
-    // Hanging Rack Pole on Front-Right Corner of Cashier Counter (For Kopi Renteng!)
+    // Hanging Rack Pole on Front-Right Corner of Cashier Counter
     const poleMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
     const leftPole = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.95), poleMat);
     leftPole.position.set(1.42, 1.48, -0.95);
@@ -1426,19 +1426,26 @@
       const bodyMat = new THREE.MeshLambertMaterial({ color });
 
       if (isMotorcycle) {
-        const frame = new THREE.Mesh(new THREE.BoxGeometry(1.25, 0.55, 0.36), bodyMat);
-        frame.position.y = 0.45;
+        const frame = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 1.25, 10), bodyMat);
+        frame.rotation.z = Math.PI / 2;
+        frame.position.y = 0.46;
         g.add(frame);
 
-        const rider = new THREE.Mesh(new THREE.BoxGeometry(0.38, 0.72, 0.38), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
-        rider.position.set(-0.05, 0.98, 0);
+        [-0.44, 0.44].forEach(wx => {
+          const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.07, 8, 16), new THREE.MeshLambertMaterial({ color: 0x0f172a }));
+          wheel.position.set(wx, 0.28, 0);
+          g.add(wheel);
+        });
+
+        const rider = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.68, 12), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
+        rider.position.set(-0.05, 0.96, 0);
         g.add(rider);
 
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.2), new THREE.MeshLambertMaterial({ color: 0xfbbf24 }));
-        head.position.set(-0.05, 1.48, 0);
+        const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 14, 14), new THREE.MeshLambertMaterial({ color: 0xfbbf24 }));
+        head.position.set(-0.05, 1.46, 0);
         g.add(head);
       } else {
-        const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.68, 1.32), bodyMat);
+        const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.66, 1.32), bodyMat);
         chassis.position.y = 0.52;
         g.add(chassis);
 
@@ -1447,7 +1454,7 @@
         g.add(cabin);
 
         [[-0.85, -0.68], [0.85, -0.68], [-0.85, 0.68], [0.85, 0.68]].forEach(([wx, wz]) => {
-          const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.2, 12), new THREE.MeshLambertMaterial({ color: 0x0f172a }));
+          const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.2, 14), new THREE.MeshLambertMaterial({ color: 0x0f172a }));
           wheel.rotation.x = Math.PI / 2;
           wheel.position.set(wx, 0.28, wz);
           g.add(wheel);
@@ -1476,16 +1483,23 @@
 
     // ==================== COURIER MOTORCYCLE 3D ====================
     const courierGroup = new THREE.Group();
-    const cBike = new THREE.Mesh(new THREE.BoxGeometry(1.35, 0.55, 0.42), new THREE.MeshLambertMaterial({ color: 0x0284c7 }));
+    const cBike = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 1.35, 12), new THREE.MeshLambertMaterial({ color: 0x0284c7 }));
+    cBike.rotation.z = Math.PI / 2;
     cBike.position.y = 0.45;
     courierGroup.add(cBike);
 
-    const cRider = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.75, 0.42), new THREE.MeshLambertMaterial({ color: 0x0369a1 }));
-    cRider.position.set(0.1, 0.98, 0);
+    [-0.48, 0.48].forEach(wx => {
+      const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.08, 10, 18), new THREE.MeshLambertMaterial({ color: 0x0f172a }));
+      wheel.position.set(wx, 0.3, 0);
+      courierGroup.add(wheel);
+    });
+
+    const cRider = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.16, 0.72, 14), new THREE.MeshLambertMaterial({ color: 0x0369a1 }));
+    cRider.position.set(0.1, 0.96, 0);
     courierGroup.add(cRider);
 
-    const cHelmet = new THREE.Mesh(new THREE.SphereGeometry(0.22), new THREE.MeshLambertMaterial({ color: 0x38bdf8 }));
-    cHelmet.position.set(0.1, 1.5, 0);
+    const cHelmet = new THREE.Mesh(new THREE.SphereGeometry(0.21, 16, 16), new THREE.MeshLambertMaterial({ color: 0x38bdf8 }));
+    cHelmet.position.set(0.1, 1.48, 0);
     courierGroup.add(cHelmet);
 
     const cBox = new THREE.Mesh(
@@ -1665,41 +1679,210 @@
       }
     }
 
-    // ==================== CUSTOMER 3D MESH (WITH WALKING LEGS & ARMS) ====================
+    // ==================== REALISTIC STYLIZED 3D HUMAN CHARACTER ====================
     const customerGroup = new THREE.Group();
-    const legMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
 
-    const custLeftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.56, 0.24), legMat);
-    custLeftLeg.position.set(-0.16, 0.28, 0);
-    customerGroup.add(custLeftLeg);
+    const skinMat = new THREE.MeshLambertMaterial({ color: 0xf1b88a });
+    const shirtMat = new THREE.MeshLambertMaterial({ color: 0x16a34a });
+    const pantsMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+    const shoeMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
+    const hairMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
 
-    const custRightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.56, 0.24), legMat);
-    custRightLeg.position.set(0.16, 0.28, 0);
-    customerGroup.add(custRightLeg);
+    // Kaki Kiri + Sepatu (Pivot di pinggul y=0.72)
+    const leftLegPivot = new THREE.Group();
+    leftLegPivot.position.set(-0.13, 0.72, 0);
+    const leftThigh = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.07, 0.62, 14), pantsMat);
+    leftThigh.position.y = -0.31;
+    leftLegPivot.add(leftThigh);
+    const leftShoe = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.1, 0.26), shoeMat);
+    leftShoe.position.set(0, -0.66, 0.04);
+    leftLegPivot.add(leftShoe);
+    customerGroup.add(leftLegPivot);
 
-    const custBody = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.78, 0.36), new THREE.MeshLambertMaterial({ color: 0xa855f7 }));
-    custBody.position.y = 0.94;
-    customerGroup.add(custBody);
+    // Kaki Kanan + Sepatu (Pivot di pinggul y=0.72)
+    const rightLegPivot = new THREE.Group();
+    rightLegPivot.position.set(0.13, 0.72, 0);
+    const rightThigh = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.07, 0.62, 14), pantsMat);
+    rightThigh.position.y = -0.31;
+    rightLegPivot.add(rightThigh);
+    const rightShoe = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.1, 0.26), shoeMat);
+    rightShoe.position.set(0, -0.66, 0.04);
+    rightLegPivot.add(rightShoe);
+    customerGroup.add(rightLegPivot);
 
-    const custHead = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.46), new THREE.MeshLambertMaterial({ color: 0xfdba74 }));
-    custHead.position.y = 1.58;
-    customerGroup.add(custHead);
+    // Pinggul & Badan (Torso Silinder Organik + Bahu Bulat)
+    const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.18, 0.16, 16), pantsMat);
+    pelvis.position.y = 0.76;
+    customerGroup.add(pelvis);
 
-    const custHair = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.16, 0.5), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
-    custHair.position.y = 1.85;
-    customerGroup.add(custHair);
+    const torso = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.19, 0.56, 18), shirtMat);
+    torso.scale.set(1.12, 1, 0.74);
+    torso.position.y = 1.1;
+    customerGroup.add(torso);
+
+    const shoulders = new THREE.Mesh(new THREE.SphereGeometry(0.25, 16, 12), shirtMat);
+    shoulders.scale.set(1.18, 0.52, 0.74);
+    shoulders.position.y = 1.35;
+    customerGroup.add(shoulders);
+
+    // Lengan Kiri (Pivot di bahu y=1.34)
+    const leftArmPivot = new THREE.Group();
+    leftArmPivot.position.set(-0.31, 1.34, 0);
+    const leftSleeve = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), shirtMat);
+    leftArmPivot.add(leftSleeve);
+    const leftArm = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.052, 0.46, 12), skinMat);
+    leftArm.position.y = -0.24;
+    leftArmPivot.add(leftArm);
+    const leftHand = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 12), skinMat);
+    leftHand.position.y = -0.49;
+    leftArmPivot.add(leftHand);
+    customerGroup.add(leftArmPivot);
+
+    // Lengan Kanan (Pivot di bahu y=1.34)
+    const rightArmPivot = new THREE.Group();
+    rightArmPivot.position.set(0.31, 1.34, 0);
+    const rightSleeve = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), shirtMat);
+    rightArmPivot.add(rightSleeve);
+    const rightArm = new THREE.Mesh(new THREE.CylinderGeometry(0.062, 0.052, 0.46, 12), skinMat);
+    rightArm.position.y = -0.24;
+    rightArmPivot.add(rightArm);
+    const rightHand = new THREE.Mesh(new THREE.SphereGeometry(0.062, 12, 12), skinMat);
+    rightHand.position.y = -0.49;
+    rightArmPivot.add(rightHand);
+    customerGroup.add(rightArmPivot);
+
+    // Leher
+    const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.14, 14), skinMat);
+    neck.position.y = 1.44;
+    customerGroup.add(neck);
+
+    // Grup Kepala + Wajah + Rambut / Aksesoris
+    const headGroup = new THREE.Group();
+    headGroup.position.set(0, 1.66, 0);
+    customerGroup.add(headGroup);
+
+    const headMesh = new THREE.Mesh(new THREE.SphereGeometry(0.21, 20, 20), skinMat);
+    headMesh.scale.set(0.92, 1.05, 0.96);
+    headGroup.add(headMesh);
+
+    // Telinga Kiri & Kanan
+    [-0.19, 0.19].forEach(ex => {
+      const ear = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 10), skinMat);
+      ear.position.set(ex, -0.01, 0);
+      headGroup.add(ear);
+    });
+
+    // Mata, Alis, Hidung & Mulut Senyum
+    const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
+    const pupilMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
+    [-0.072, 0.072].forEach(ex => {
+      const eyeW = new THREE.Mesh(new THREE.SphereGeometry(0.032, 10, 10), eyeWhiteMat);
+      eyeW.position.set(ex, 0.025, 0.182);
+      headGroup.add(eyeW);
+
+      const pupil = new THREE.Mesh(new THREE.SphereGeometry(0.018, 10, 10), pupilMat);
+      pupil.position.set(ex, 0.025, 0.204);
+      headGroup.add(pupil);
+
+      const brow = new THREE.Mesh(new THREE.BoxGeometry(0.055, 0.014, 0.015), hairMat);
+      brow.position.set(ex, 0.068, 0.188);
+      headGroup.add(brow);
+    });
+
+    const nose = new THREE.Mesh(new THREE.ConeGeometry(0.024, 0.065, 10), skinMat);
+    nose.rotation.x = Math.PI / 2.2;
+    nose.position.set(0, -0.015, 0.21);
+    headGroup.add(nose);
+
+    const mouth = new THREE.Mesh(
+      new THREE.TorusGeometry(0.036, 0.009, 8, 14, Math.PI),
+      new THREE.MeshBasicMaterial({ color: 0x991b1b })
+    );
+    mouth.rotation.z = Math.PI;
+    mouth.position.set(0, -0.072, 0.188);
+    headGroup.add(mouth);
+
+    // Rambut Standar
+    const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.218, 18, 16, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
+    hairCap.scale.set(0.94, 1.06, 0.98);
+    hairCap.rotation.x = -0.18;
+    headGroup.add(hairCap);
+
+    // Aksesoris Spesifik Karakter:
+    // 1. Helm Ojol (Kang Ujang)
+    const helmetGroup = new THREE.Group();
+    const helmetShell = new THREE.Mesh(
+      new THREE.SphereGeometry(0.235, 18, 16, 0, Math.PI * 2, 0, Math.PI * 0.65),
+      new THREE.MeshLambertMaterial({ color: 0x15803d })
+    );
+    helmetGroup.add(helmetShell);
+    const visor = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.225, 0.225, 0.11, 16, 1, true, -Math.PI * 0.35, Math.PI * 0.7),
+      new THREE.MeshPhongMaterial({ color: 0x0f172a, transparent: true, opacity: 0.65, side: THREE.DoubleSide })
+    );
+    visor.position.y = 0.02;
+    helmetGroup.add(visor);
+    helmetGroup.visible = false;
+    headGroup.add(helmetGroup);
+
+    // 2. Kerudung / Jilbab (Bu Siti)
+    const hijabGroup = new THREE.Group();
+    const hijabMat = new THREE.MeshLambertMaterial({ color: 0xfce7f3 });
+    const hijabHood = new THREE.Mesh(new THREE.SphereGeometry(0.232, 18, 18), hijabMat);
+    hijabHood.scale.set(0.98, 1.08, 1.02);
+    hijabHood.position.set(0, 0.01, -0.025);
+    hijabGroup.add(hijabHood);
+    const hijabDrape = new THREE.Mesh(new THREE.ConeGeometry(0.27, 0.38, 16), hijabMat);
+    hijabDrape.position.set(0, -0.22, -0.01);
+    hijabGroup.add(hijabDrape);
+    hijabGroup.visible = false;
+    headGroup.add(hijabGroup);
+
+    // 3. Peci Hitam (Pak RT)
+    const peciMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.185, 0.195, 0.12, 18),
+      new THREE.MeshLambertMaterial({ color: 0x090d16 })
+    );
+    peciMesh.position.set(0, 0.18, -0.01);
+    peciMesh.rotation.x = -0.1;
+    peciMesh.visible = false;
+    headGroup.add(peciMesh);
+
+    // 4. Tas Ransel Sekolah (Dek Rina)
+    const backpackMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.28, 0.34, 0.15),
+      new THREE.MeshLambertMaterial({ color: 0xef4444 })
+    );
+    backpackMesh.position.set(0, 1.12, -0.22);
+    backpackMesh.visible = false;
+    customerGroup.add(backpackMesh);
 
     customerGroup.position.set(0, 0, -7.2);
     customerGroup.visible = false;
     scene.add(customerGroup);
 
     const CUSTOMERS_POOL = [
-      { name: 'Kang Ujang', role: 'Driver Ojol', avatar: '🛵', shirt: 0x16a34a, hair: 0x1e293b, quote: 'Sat-set ya Bang, lagi ngejar tupo nih!' },
-      { name: 'Bu Siti', role: 'Ibu Rumah Tangga', avatar: '👩', shirt: 0xdb2777, hair: 0x78350f, quote: 'Belanja dapur dulu buat masak hari ini.' },
-      { name: 'Pak RT', role: 'Tokoh Warga', avatar: '🧔', shirt: 0x2563eb, hair: 0x94a3b8, quote: 'Warungnya makin rapi aja nih Juragan!' },
-      { name: 'Dek Rina', role: 'Pelajar', avatar: '👧', shirt: 0xf59e0b, hair: 0x1e293b, quote: 'Jajan dulu Kak sebelum berangkat!' },
-      { name: 'Mas Budi', role: 'Karyawan', avatar: '🧑', shirt: 0x9333ea, hair: 0x0f172a, quote: 'Beli stok buat di kosan ya Bang.' }
+      { id: 'ojol', name: 'Kang Ujang', role: 'Driver Ojol', avatar: '🛵', shirt: 0x16a34a, pants: 0x1e293b, skin: 0xe0a170, hair: 0x1e293b, quote: 'Sat-set ya Bang, lagi ngejar tupo nih!' },
+      { id: 'ibu',  name: 'Bu Siti',    role: 'Ibu Rumah Tangga', avatar: '👩', shirt: 0xdb2777, pants: 0x831843, skin: 0xf4c298, hair: 0x3f2305, quote: 'Belanja dapur dulu buat masak hari ini.' },
+      { id: 'rt',   name: 'Pak RT',     role: 'Tokoh Warga', avatar: '🧔', shirt: 0x2563eb, pants: 0x0f172a, skin: 0xdba074, hair: 0x94a3b8, quote: 'Warungnya makin rapi aja nih Juragan!' },
+      { id: 'rina', name: 'Dek Rina',   role: 'Pelajar', avatar: '👧', shirt: 0xf8fafc, pants: 0x1d4ed8, skin: 0xf6c9a2, hair: 0x1e293b, quote: 'Jajan dulu Kak sebelum berangkat!' },
+      { id: 'budi', name: 'Mas Budi',   role: 'Karyawan', avatar: '🧑', shirt: 0x7c3aed, pants: 0x334155, skin: 0xe7ae80, hair: 0x0f172a, quote: 'Beli stok buat di kosan ya Bang.' }
     ];
+
+    function applyCharacterAppearance(tpl) {
+      shirtMat.color.setHex(tpl.shirt);
+      pantsMat.color.setHex(tpl.pants);
+      skinMat.color.setHex(tpl.skin);
+      hairMat.color.setHex(tpl.hair);
+
+      hairCap.visible = tpl.id !== 'ojol' && tpl.id !== 'ibu';
+      helmetGroup.visible = tpl.id === 'ojol';
+      hijabGroup.visible = tpl.id === 'ibu';
+      peciMesh.visible = tpl.id === 'rt';
+      backpackMesh.visible = tpl.id === 'rina';
+
+      customerGroup.scale.setScalar(tpl.id === 'rina' ? 0.91 : 1.0);
+    }
 
     function spawnCustomer() {
       const availableIds = Object.keys(ITEMS_CONFIG).filter(
@@ -1711,10 +1894,8 @@
       }
 
       const tpl = CUSTOMERS_POOL[Math.floor(Math.random() * CUSTOMERS_POOL.length)];
-      custBody.material.color.setHex(tpl.shirt);
-      custHair.material.color.setHex(tpl.hair);
+      applyCharacterAppearance(tpl);
 
-      // Mulai jalan kaki dari pinggir jalan seberang menuju meja kasir
       const startX = (Math.random() < 0.5 ? -1 : 1) * (1.8 + Math.random() * 1.4);
       customerGroup.position.set(startX, 0, -6.8);
       customerGroup.rotation.y = 0;
@@ -1796,11 +1977,9 @@
 
     function handleSwipeStep(dx) {
       if (dx > 0) {
-        // Geser jari ke kanan -> menoleh ke Rak Kiri
         if (currentViewName === 'right') setCameraView('center');
         else if (currentViewName === 'center') setCameraView('left');
       } else {
-        // Geser jari ke kiri -> menoleh ke Rak Kanan
         if (currentViewName === 'left') setCameraView('center');
         else if (currentViewName === 'center') setCameraView('right');
       }
@@ -1866,34 +2045,20 @@
       }
     }
 
-    canvas.addEventListener('pointerdown', (e) => {
-      onPointerStart(e.clientX, e.clientY);
-    });
-
-    canvas.addEventListener('pointermove', (e) => {
-      onPointerMove(e.clientX, e.clientY);
-    });
-
-    canvas.addEventListener('pointerup', (e) => {
-      onPointerEnd(e.clientX, e.clientY);
-    });
+    canvas.addEventListener('pointerdown', (e) => onPointerStart(e.clientX, e.clientY));
+    canvas.addEventListener('pointermove', (e) => onPointerMove(e.clientX, e.clientY));
+    canvas.addEventListener('pointerup', (e) => onPointerEnd(e.clientX, e.clientY));
 
     canvas.addEventListener('touchstart', (e) => {
-      if (e.touches.length > 0) {
-        onPointerStart(e.touches[0].clientX, e.touches[0].clientY);
-      }
+      if (e.touches.length > 0) onPointerStart(e.touches[0].clientX, e.touches[0].clientY);
     }, { passive: true });
 
     canvas.addEventListener('touchmove', (e) => {
-      if (e.touches.length > 0) {
-        onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
-      }
+      if (e.touches.length > 0) onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
     }, { passive: true });
 
     canvas.addEventListener('touchend', (e) => {
-      if (e.changedTouches.length > 0) {
-        onPointerEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
-      }
+      if (e.changedTouches.length > 0) onPointerEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
     }, { passive: true });
 
     function setCameraView(view) {
@@ -2236,6 +2401,23 @@
     let lastTime = performance.now();
     let hudSyncAccum = 0;
 
+    function resetLimbsPose() {
+      leftLegPivot.rotation.x = 0;
+      rightLegPivot.rotation.x = 0;
+      leftArmPivot.rotation.x = 0;
+      rightArmPivot.rotation.x = 0;
+      customerGroup.position.y = 0;
+    }
+
+    function animateWalkingLimbs(now) {
+      const swing = Math.sin(now * 0.013) * 0.52;
+      leftLegPivot.rotation.x = swing;
+      rightLegPivot.rotation.x = -swing;
+      leftArmPivot.rotation.x = -swing * 0.65;
+      rightArmPivot.rotation.x = swing * 0.65;
+      customerGroup.position.y = Math.abs(Math.sin(now * 0.013)) * 0.035;
+    }
+
     function animate(now) {
       requestAnimationFrame(animate);
       const dt = Math.min((now - lastTime) / 1000, 0.1);
@@ -2277,26 +2459,23 @@
           if (nextCustomerTimer <= 0) spawnCustomer();
         } else if (customerWalkState === 'walking_in') {
           const targetZ = -1.85;
-          const stepSpeed = 2.6 * dt;
           customerGroup.position.x += (0 - customerGroup.position.x) * Math.min(1, dt * 3.2);
-          customerGroup.position.z = Math.min(targetZ, customerGroup.position.z + stepSpeed);
-
-          // Animasi ayunan langkah kaki & badan saat berjalan
-          const swing = Math.sin(now * 0.014) * 0.45;
-          custLeftLeg.rotation.x = swing;
-          custRightLeg.rotation.x = -swing;
-          customerGroup.position.y = Math.abs(Math.sin(now * 0.014)) * 0.04;
+          customerGroup.position.z = Math.min(targetZ, customerGroup.position.z + 2.5 * dt);
+          animateWalkingLimbs(now);
 
           if (customerGroup.position.z >= targetZ - 0.02) {
             customerGroup.position.set(0, 0, targetZ);
-            custLeftLeg.rotation.x = 0;
-            custRightLeg.rotation.x = 0;
+            resetLimbsPose();
             customerWalkState = 'waiting';
             renderOrderUI();
             updateTrayUI();
             playPop();
           }
         } else if (customerWalkState === 'waiting' && currentOrder) {
+          // Gerakan napas halus saat menunggu di depan kasir
+          headGroup.rotation.y = Math.sin(now * 0.0022) * 0.12;
+          torso.position.y = 1.1 + Math.sin(now * 0.004) * 0.008;
+
           currentOrder.patience -= dt;
           const pct = Math.max(0, (currentOrder.patience / currentOrder.maxPatience) * 100);
           const bar = document.getElementById('patience-bar');
@@ -2311,24 +2490,20 @@
             currentOrder = null;
             customerWalkState = 'walking_out';
             customerGroup.rotation.y = Math.PI;
+            headGroup.rotation.y = 0;
             updateTrayUI();
             nextCustomerTimer = 3.0;
             showToast('😤 Pembeli kelamaan menunggu & pergi!');
           }
         } else if (customerWalkState === 'walking_out') {
+          headGroup.rotation.y = 0;
           customerGroup.position.z -= 2.8 * dt;
           customerGroup.position.x += 1.4 * dt;
-
-          const swing = Math.sin(now * 0.015) * 0.45;
-          custLeftLeg.rotation.x = swing;
-          custRightLeg.rotation.x = -swing;
-          customerGroup.position.y = Math.abs(Math.sin(now * 0.015)) * 0.04;
+          animateWalkingLimbs(now);
 
           if (customerGroup.position.z <= -7.2) {
             customerGroup.visible = false;
-            customerGroup.position.y = 0;
-            custLeftLeg.rotation.x = 0;
-            custRightLeg.rotation.x = 0;
+            resetLimbsPose();
             customerWalkState = 'none';
           }
         }
