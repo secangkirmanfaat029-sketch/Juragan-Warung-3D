@@ -3,8 +3,8 @@
   "version": "1.0.0",
   "description": "Game Simulasi Juragan Warung 3D",
   "dependencies": {
-    "@capacitor/android": "^6.0.0",
-    "@capacitor/cli": "^6.0.0",
-    "@capacitor/core": "^6.0.0"
+    "@capacitor/android": "latest",
+    "@capacitor/cli": "latest",
+    "@capacitor/core": "latest"
   }
 }
