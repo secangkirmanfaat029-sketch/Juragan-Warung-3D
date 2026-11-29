@@ -35,7 +35,7 @@ jobs:
           EOF
           npx cap add android
 
-            - name: Kunci Landscape & Full Screen Immersive
+      - name: Kunci Landscape & Full Screen Immersive
         run: |
           sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="landscape"/g' android/app/src/main/AndroidManifest.xml
           cat << 'EOF' > android/app/src/main/res/values/styles.xml
@@ -133,3 +133,14 @@ jobs:
           }
           EOF
 
+      - name: Compile Jadi File APK
+        run: |
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --max-workers=2 --no-daemon
+
+      - name: Upload Hasil APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Juragan-Warung-3D-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk
