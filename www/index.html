@@ -1059,7 +1059,7 @@
     const DEFAULT_STATE = {
       warungName: 'WARUNG MAJU',
       day: 1,
-      timeMinutes: 8 * 60, // 08:00
+      timeMinutes: 8 * 60,
       cash: 115000,
       reputation: 100,
       warungLevel: 1,
@@ -1069,11 +1069,11 @@
 
     let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
     let isPlaying = false;
-    let nameModalMode = 'new'; // 'new' or 'rename'
+    let nameModalMode = 'new';
     let tray = [];
     let currentOrder = null;
     let nextCustomerTimer = 2.5;
-    let courierOrder = null; // { items: {id: qty}, timer: number, arrived: boolean }
+    let courierOrder = null;
 
     function saveGame() {
       localStorage.setItem('jw3d_save_v1', JSON.stringify(state));
@@ -1153,6 +1153,7 @@
     const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 100);
     const CAM_POS_GAME = new THREE.Vector3(0, 1.72, 1.38);
     const CAM_POS_MENU = new THREE.Vector3(4.3, 2.15, -4.6);
+    camera.up.set(0, 1, 0);
     camera.position.copy(CAM_POS_MENU);
 
     // Camera Yaw Control (Left / Center / Right)
@@ -1206,7 +1207,6 @@
     const woodMat = new THREE.MeshLambertMaterial({ color: 0x9a3412 });
     const counterMat = new THREE.MeshLambertMaterial({ color: 0xfef08a });
 
-    // Floor & Back/Side Walls
     const floorMesh = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.12, 4.2), new THREE.MeshLambertMaterial({ color: 0x94a3b8 }));
     floorMesh.position.set(0, 0.06, 0.4);
     warungGroup.add(floorMesh);
@@ -1374,14 +1374,12 @@
       scene.add(h);
     }
 
-    // Multiple Houses Across the Street
     buildHouse(-13.5, -10.8, 0xfef3c7, 0xb91c1c, 0.95);
     buildHouse(-6.5,  -10.2, 0xe0f2fe, 0x1d4ed8, 1.0);
     buildHouse(0.5,   -10.5, 0xdbeafe, 0x9a3412, 1.05);
     buildHouse(7.8,   -10.0, 0xdcfce7, 0x15803d, 0.95);
     buildHouse(14.8,  -10.8, 0xfce7f3, 0x86198f, 1.0);
 
-    // Trees & Street Lamps
     function buildTree(x, z) {
       const t = new THREE.Group();
       t.position.set(x, 0, z);
@@ -1519,7 +1517,7 @@
       }
       clickableMeshes.length = 0;
 
-      // 1. MIE INSTAN (Rak Kiri Atas - Full Terlihat Tanpa Terhalang!)
+      // 1. MIE INSTAN (Rak Kiri Atas)
       for (let i = 0; i < state.stock.mie; i++) {
         const col = i % 6;
         const row = Math.floor(i / 6);
@@ -1547,7 +1545,7 @@
         clickableMeshes.push(mesh);
       }
 
-      // 3. KOPI RENTENG (Digantung di Tiang Depan Meja Kasir!)
+      // 3. KOPI RENTENG (Digantung di Tiang Depan Meja Kasir)
       for (let i = 0; i < state.stock.kopi; i++) {
         const strand = i % 4;
         const tier = Math.floor(i / 4);
@@ -1790,7 +1788,6 @@
       const dy = e.clientY - pointerDownY;
       const dt = performance.now() - pointerDownTime;
 
-      // Swipe horizontal to turn camera
       if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
         if (dx > 0) {
           if (targetYaw === YAW_PRESETS.right) setCameraView('center');
@@ -1802,13 +1799,11 @@
         return;
       }
 
-      // Tap 3D Object
       if (Math.hypot(dx, dy) < 16 && dt < 350) {
         pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
         pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
         raycaster.setFromCamera(pointer, camera);
 
-        // Check Courier Box first
         if (courierOrder && courierOrder.arrived) {
           const hitCourier = raycaster.intersectObjects(courierGroup.children, true);
           if (hitCourier.length > 0) {
@@ -1934,7 +1929,6 @@
       const list = document.getElementById('upgrade-list');
       list.innerHTML = '';
 
-      // 1. Upgrade Level Warung
       const nextLv = state.warungLevel + 1;
       const lvCost = state.warungLevel * 100000;
       const lvRow = document.createElement('div');
@@ -1961,7 +1955,6 @@
       });
       list.appendChild(lvRow);
 
-      // 2. Unlock Display Jajanan Meja Kasir
       ['roti', 'wafer', 'kerupuk', 'permen'].forEach(id => {
         const item = ITEMS_CONFIG[id];
         const unlocked = state.unlockedItems[id];
@@ -2059,7 +2052,10 @@
       isPlaying = true;
       document.getElementById('main-menu').classList.add('hidden');
       document.getElementById('hud').classList.remove('hidden');
+      camera.up.set(0, 1, 0);
       camera.position.copy(CAM_POS_GAME);
+      camera.rotation.order = 'YXZ';
+      camera.rotation.set(-0.14, 0, 0);
       setCameraView('center');
       updateWarungBanner();
       rebuildStockMeshes();
@@ -2148,10 +2144,12 @@
       e.target.textContent = soundEnabled ? '🔊' : '🔇';
     });
 
-    // Splash Screen Logic
     function dismissSplash() {
       const sp = document.getElementById('splash-screen');
       if (sp.classList.contains('hidden')) return;
+      if (document.documentElement.requestFullscreen) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      }
       playStudioJingle();
       sp.classList.add('hidden');
       document.getElementById('main-menu').classList.remove('hidden');
@@ -2178,18 +2176,20 @@
       });
 
       if (!isPlaying) {
-        // Orbit camera slowly around warung on Main Menu
+        camera.up.set(0, 1, 0);
         const angle = now * 0.00025;
         camera.position.set(Math.sin(angle) * 5.2 + 1.2, 2.25, -4.8 + Math.cos(angle) * 0.8);
         camera.lookAt(0, 1.45, -0.4);
       } else {
-        // Smooth First-Person Camera Rotation
+        // Fixed Upright First-Person Camera
         currentYaw += (targetYaw - currentYaw) * Math.min(1, dt * 10);
+        camera.up.set(0, 1, 0);
         camera.rotation.order = 'YXZ';
         camera.rotation.y = currentYaw;
         camera.rotation.x = -0.14;
+        camera.rotation.z = 0;
 
-        // Slower, Relaxed Game Clock (~5.5 game mins per real second)
+        // Relaxed Game Clock
         state.timeMinutes += dt * 5.5;
         if (state.timeMinutes >= 22 * 60) {
           state.day++;
@@ -2210,7 +2210,6 @@
           bar.style.background = pct > 50 ? '#10b981' : pct > 25 ? '#f59e0b' : '#ef4444';
 
           if (currentOrder.patience <= 0) {
-            // Return items in tray & reduce reputation
             tray.forEach(id => state.stock[id]++);
             tray = [];
             rebuildStockMeshes();
@@ -2232,7 +2231,6 @@
 
           if (!courierOrder.arrived) {
             courierOrder.timer -= dt;
-            // Drive motorcycle toward front of warung (x = 1.6)
             const targetX = 1.65;
             if (courierGroup.position.x < targetX) {
               courierGroup.position.x = Math.min(targetX, courierGroup.position.x + dt * 4.2);
@@ -2269,7 +2267,6 @@
       renderer.setSize(window.innerWidth, window.innerHeight);
     });
 
-    // Initial boot
     loadGame();
     updateWarungBanner();
     rebuildStockMeshes();
