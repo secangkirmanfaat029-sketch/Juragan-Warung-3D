@@ -35,15 +35,17 @@ jobs:
           EOF
           npx cap add android
 
-      - name: Kunci Layar Otomatis Landscape
+      - name: Kunci Landscape & Full Screen Immersive
         run: |
           sed -i 's/android:name=".MainActivity"/android:name=".MainActivity" android:screenOrientation="landscape"/g' android/app/src/main/AndroidManifest.xml
+          sed -i 's/<item name="android:windowActionBar">false<\/item>/<item name="android:windowActionBar">false<\/item><item name="android:windowFullscreen">true<\/item><item name="android:windowLayoutInDisplayCutoutMode">shortEdges<\/item>/g' android/app/src/main/res/values/styles.xml
+          sed -i 's/super.onCreate(savedInstanceState);/super.onCreate(savedInstanceState); androidx.core.view.WindowCompat.setDecorFitsSystemWindows(getWindow(), false); androidx.core.view.WindowInsetsControllerCompat controller = new androidx.core.view.WindowInsetsControllerCompat(getWindow(), getWindow().getDecorView()); controller.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars()); controller.setSystemBarsBehavior(androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);/g' android/app/src/main/java/com/juragan/warung3d/MainActivity.java
 
       - name: Compile Jadi File APK
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug
+          ./gradlew assembleDebug --max-workers=2 --no-daemon
 
       - name: Upload Hasil APK
         uses: actions/upload-artifact@v4
