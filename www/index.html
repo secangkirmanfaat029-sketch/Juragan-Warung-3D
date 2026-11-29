@@ -675,7 +675,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 14px;
+      padding: 12px;
     }
 
     .modal-backdrop.hidden {
@@ -687,8 +687,8 @@
       border: 1px solid rgba(148, 163, 184, 0.32);
       border-radius: 16px;
       width: 100%;
-      max-width: 520px;
-      max-height: 86vh;
+      max-width: 620px;
+      max-height: 88vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -696,7 +696,7 @@
     }
 
     .modal-head {
-      padding: 11px 16px;
+      padding: 10px 15px;
       background: #1e293b;
       display: flex;
       align-items: center;
@@ -705,7 +705,7 @@
     }
 
     .modal-head h3 {
-      font-size: 14px;
+      font-size: 13.5px;
       font-weight: 800;
       color: #fbbf24;
     }
@@ -722,13 +722,165 @@
     }
 
     .modal-body {
-      padding: 12px 16px;
+      padding: 11px 14px;
       overflow-y: auto;
       display: flex;
       flex-direction: column;
       gap: 8px;
     }
 
+    /* ==================== KULAKAN GRID CARDS + MULTI-CART ==================== */
+    .kulakan-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+      gap: 8px;
+    }
+
+    .k-card {
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 12px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 7px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .k-card.selected {
+      border-color: #f59e0b;
+      background: rgba(245, 158, 11, 0.12);
+    }
+
+    .k-card-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .k-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+    }
+
+    .k-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .k-meta strong {
+      display: block;
+      font-size: 11.5px;
+      color: #f8fafc;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .k-stock {
+      font-size: 9.5px;
+      color: #94a3b8;
+      display: block;
+    }
+
+    .k-price {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #fbbf24;
+      display: block;
+      margin-top: 1px;
+    }
+
+    .k-qty-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(15, 23, 42, 0.72);
+      border-radius: 8px;
+      padding: 3px 5px;
+    }
+
+    .k-qty-btn {
+      width: 24px;
+      height: 22px;
+      border: none;
+      border-radius: 6px;
+      background: #334155;
+      color: #fff;
+      font-size: 13px;
+      font-weight: 900;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .k-qty-btn.plus {
+      background: #d97706;
+    }
+
+    .k-qty-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+
+    .k-qty-label {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #e2e8f0;
+    }
+
+    .kulakan-footer {
+      padding: 9px 14px;
+      background: #1e293b;
+      border-top: 1px solid rgba(148, 163, 184, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .k-summary {
+      display: flex;
+      flex-direction: column;
+      font-size: 10.5px;
+      color: #cbd5e1;
+    }
+
+    .k-summary strong {
+      font-size: 13px;
+      color: #4ade80;
+    }
+
+    .k-checkout-btn {
+      background: linear-gradient(135deg, #10b981, #059669);
+      border: none;
+      color: #fff;
+      padding: 8px 15px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(16, 185, 129, 0.35);
+    }
+
+    .k-checkout-btn:disabled {
+      background: #334155;
+      color: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    /* ==================== UPGRADE LIST ==================== */
     .shop-item {
       background: #1e293b;
       border: 1px solid rgba(148, 163, 184, 0.2);
@@ -933,20 +1085,29 @@
     </div>
   </div>
 
-  <!-- MODAL KULAKAN -->
+  <!-- MODAL KULAKAN (GRID GAMBAR + PESAN SEKALIGUS) -->
   <div id="modal-kulakan" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-head">
-        <h3>🚚 Pesan Kulakan Stok (Diantar Kurir)</h3>
+        <h3>🚚 Grosir Kulakan Stok (Pilih Banyak Sekaligus)</h3>
         <button class="modal-close" data-close="modal-kulakan">✕</button>
       </div>
-      <div id="kulakan-list" class="modal-body"></div>
+      <div class="modal-body">
+        <div id="kulakan-grid" class="kulakan-grid"></div>
+      </div>
+      <div class="kulakan-footer">
+        <div class="k-summary">
+          <span id="k-cart-count">0 paket dipilih • Sisa Kas: Rp 115.000</span>
+          <strong id="k-cart-total">Total Modal: Rp 0</strong>
+        </div>
+        <button id="btn-checkout-kulakan" class="k-checkout-btn" disabled>🚚 Pesan Sekarang</button>
+      </div>
     </div>
   </div>
 
   <!-- MODAL UPGRADE -->
   <div id="modal-upgrade" class="modal-backdrop hidden">
-    <div class="modal-card">
+    <div class="modal-card" style="max-width:520px;">
       <div class="modal-head">
         <h3>⚡ Upgrade Warung & Jajanan Meja</h3>
         <button class="modal-close" data-close="modal-upgrade">✕</button>
@@ -982,7 +1143,7 @@
       <div class="modal-body" style="font-size:11.5px; color:#cbd5e1; line-height:1.55;">
         <p>1. <strong>Layani Pembeli:</strong> Lihat pesanan di kartu atas, lalu geser layar atau ketuk tombol arah ke <strong>Rak Kiri</strong>, <strong>Meja Kasir</strong> (Kopi Renteng & Jajanan), atau <strong>Rak Kanan</strong>.</p>
         <p>2. <strong>Serahkan Pesanan:</strong> Setelah semua pesanan masuk ke Baki, tekan tombol <strong>Serahkan</strong> untuk menerima pembayaran.</p>
-        <p>3. <strong>Kulakan via Kurir:</strong> Jika stok menipis, buka menu <strong>Kulakan</strong>. Tunggu beberapa detik sampai motor kurir berhenti di depan warung, lalu <strong>ketuk paket/banner kurir</strong> untuk membongkar stok ke rak.</p>
+        <p>3. <strong>Kulakan Sekaligus via Kurir:</strong> Buka menu <strong>Kulakan</strong>, tekan tombol <strong>+</strong> pada beberapa barang yang mau distok sekaligus, lalu tekan <strong>Pesan Sekarang</strong>. Tunggu motor kurir tiba di depan warung dan ketuk paketnya!</p>
         <p>4. <strong>Upgrade Warung & Jajanan:</strong> Naikkan <strong>Level Warung</strong> di menu Upgrade untuk membuka jajanan meja baru seperti <strong>Roti Sobek, Wafer Biskuit, Kerupuk Kaleng,</strong> dan <strong>Permen Toples</strong>!</p>
       </div>
     </div>
@@ -1047,15 +1208,15 @@
 
     // ==================== GAME DATA & STATE ====================
     const ITEMS_CONFIG = {
-      mie:      { id: 'mie',      name: 'Mie Instan',     sell: 3500,  cost: 2500,  pack: 6, max: 12, reqWarungLv: 1, unlockCost: 0 },
-      beras:    { id: 'beras',    name: 'Beras 5kg',      sell: 68000, cost: 58000, pack: 2, max: 4,  reqWarungLv: 1, unlockCost: 0 },
-      kopi:     { id: 'kopi',     name: 'Kopi Renteng',   sell: 2000,  cost: 1200,  pack: 6, max: 12, reqWarungLv: 1, unlockCost: 0 },
-      galon:    { id: 'galon',    name: 'Galon Air',      sell: 20000, cost: 15000, pack: 2, max: 4,  reqWarungLv: 1, unlockCost: 0 },
-      gas:      { id: 'gas',      name: 'Gas Elpiji 3kg', sell: 22000, cost: 17000, pack: 2, max: 4,  reqWarungLv: 1, unlockCost: 0 },
-      roti:     { id: 'roti',     name: 'Roti Sobek',     sell: 8000,  cost: 5500,  pack: 4, max: 6,  reqWarungLv: 2, unlockCost: 75000 },
-      wafer:    { id: 'wafer',    name: 'Wafer Biskuit',  sell: 6000,  cost: 4000,  pack: 4, max: 6,  reqWarungLv: 2, unlockCost: 90000 },
-      kerupuk:  { id: 'kerupuk',  name: 'Kerupuk Kaleng', sell: 5000,  cost: 3200,  pack: 3, max: 4,  reqWarungLv: 3, unlockCost: 120000 },
-      permen:   { id: 'permen',   name: 'Permen Toples',  sell: 1500,  cost: 800,   pack: 4, max: 4,  reqWarungLv: 3, unlockCost: 140000 }
+      mie:      { id: 'mie',      name: 'Mie Instan',     icon: '🍜', bg: 'linear-gradient(135deg,#dc2626,#991b1b)', sell: 3500,  cost: 2500,  pack: 6, max: 12, reqWarungLv: 1, unlockCost: 0 },
+      beras:    { id: 'beras',    name: 'Beras 5kg',      icon: '🌾', bg: 'linear-gradient(135deg,#16a34a,#15803d)', sell: 68000, cost: 58000, pack: 2, max: 4,  reqWarungLv: 1, unlockCost: 0 },
+      kopi:     { id: 'kopi',     name: 'Kopi Renteng',   icon: '☕', bg: 'linear-gradient(135deg,#4338ca,#1e1b4b)', sell: 2000,  cost: 1200,  pack: 6, max: 12, reqWarungLv: 1, unlockCost: 0 },
+      galon:    { id: 'galon',    name: 'Galon Air',      icon: '💧', bg: 'linear-gradient(135deg,#0284c7,#0369a1)', sell: 20000, cost: 15000, pack: 2, max: 4,  reqWarungLv: 1, unlockCost: 0 },
+      gas:      { id: 'gas',      name: 'Gas Elpiji 3kg', icon: '🧯', bg: 'linear-gradient(135deg,#059669,#065f46)', sell: 22000, cost: 17000, pack: 2, max: 4,  reqWarungLv: 1, unlockCost: 0 },
+      roti:     { id: 'roti',     name: 'Roti Sobek',     icon: '🍞', bg: 'linear-gradient(135deg,#d97706,#92400e)', sell: 8000,  cost: 5500,  pack: 3, max: 6,  reqWarungLv: 2, unlockCost: 75000 },
+      wafer:    { id: 'wafer',    name: 'Wafer Biskuit',  icon: '🧇', bg: 'linear-gradient(135deg,#b45309,#78350f)', sell: 6000,  cost: 4000,  pack: 3, max: 6,  reqWarungLv: 2, unlockCost: 90000 },
+      kerupuk:  { id: 'kerupuk',  name: 'Kerupuk Kaleng', icon: '🍘', bg: 'linear-gradient(135deg,#0ea5e9,#0369a1)', sell: 5000,  cost: 3200,  pack: 2, max: 4,  reqWarungLv: 3, unlockCost: 120000 },
+      permen:   { id: 'permen',   name: 'Permen Toples',  icon: '🍬', bg: 'linear-gradient(135deg,#ec4899,#9d174d)', sell: 1500,  cost: 800,   pack: 2, max: 4,  reqWarungLv: 3, unlockCost: 140000 }
     };
 
     const DEFAULT_STATE = {
@@ -1074,9 +1235,10 @@
     let nameModalMode = 'new';
     let tray = [];
     let currentOrder = null;
-    let customerWalkState = 'none'; // 'none' | 'walking_in' | 'waiting' | 'walking_out'
+    let customerWalkState = 'none';
     let nextCustomerTimer = 2.0;
     let courierOrder = null;
+    let kulakanCart = {}; // { itemId: jumlahPaket }
 
     function saveGame() {
       localStorage.setItem('jw3d_save_v1', JSON.stringify(state));
@@ -1192,7 +1354,6 @@
     road.position.set(0, 0.01, -4.2);
     scene.add(road);
 
-    // Road Dashes
     for (let x = -36; x <= 36; x += 4) {
       const dash = new THREE.Mesh(
         new THREE.PlaneGeometry(2.0, 0.16),
@@ -1231,7 +1392,6 @@
     roof.position.set(0, 3.18, 0.35);
     warungGroup.add(roof);
 
-    // Striped Awning
     for (let i = 0; i < 10; i++) {
       const stripe = new THREE.Mesh(
         new THREE.BoxGeometry(0.52, 0.08, 1.1),
@@ -1242,7 +1402,6 @@
       warungGroup.add(stripe);
     }
 
-    // Dynamic Warung Name Banner
     let bannerInsideMesh = null;
     let bannerOutsideMesh = null;
 
@@ -1279,7 +1438,6 @@
     counterTop.position.set(0, 0.98, -0.85);
     warungGroup.add(counterTop);
 
-    // Yellow Serving Mat on Counter Right-Center
     const servingMat = new THREE.Mesh(
       new THREE.BoxGeometry(1.35, 0.025, 0.56),
       new THREE.MeshLambertMaterial({ color: 0xfacc15 })
@@ -1287,7 +1445,6 @@
     servingMat.position.set(0.55, 1.03, -0.82);
     warungGroup.add(servingMat);
 
-    // Glass Display Case (Etalase Kaca) on Left Side of Counter
     const glassMat = new THREE.MeshPhongMaterial({
       color: 0xe0f2fe,
       transparent: true,
@@ -1305,7 +1462,6 @@
     etalaseShelf.position.set(-0.92, 1.28, -0.82);
     warungGroup.add(etalaseShelf);
 
-    // Hanging Rack Pole on Front-Right Corner of Cashier Counter
     const poleMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
     const leftPole = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.95), poleMat);
     leftPole.position.set(1.42, 1.48, -0.95);
@@ -1320,7 +1476,6 @@
     crossBar.position.set(1.85, 1.92, -0.95);
     warungGroup.add(crossBar);
 
-    // Side Shelves (Left & Right)
     function buildSideShelf(xPos, rotY) {
       const g = new THREE.Group();
       g.position.set(xPos, 0, 0.45);
@@ -1345,8 +1500,8 @@
       warungGroup.add(g);
     }
 
-    buildSideShelf(-2.12, Math.PI / 2);  // Rak Kiri
-    buildSideShelf(2.12, -Math.PI / 2);  // Rak Kanan
+    buildSideShelf(-2.12, Math.PI / 2);
+    buildSideShelf(2.12, -Math.PI / 2);
 
     // ==================== NEIGHBORHOOD HOUSES & STREET LAMPS ====================
     const streetLights = [];
@@ -1535,7 +1690,7 @@
       }
       clickableMeshes.length = 0;
 
-      // 1. MIE INSTAN (Rak Kiri Atas)
+      // 1. MIE INSTAN
       for (let i = 0; i < state.stock.mie; i++) {
         const col = i % 6;
         const row = Math.floor(i / 6);
@@ -1550,7 +1705,7 @@
         clickableMeshes.push(mesh);
       }
 
-      // 2. BERAS 5KG (Rak Kiri Bawah)
+      // 2. BERAS 5KG
       for (let i = 0; i < state.stock.beras; i++) {
         const mesh = new THREE.Mesh(
           new THREE.BoxGeometry(0.38, 0.56, 0.28),
@@ -1563,7 +1718,7 @@
         clickableMeshes.push(mesh);
       }
 
-      // 3. KOPI RENTENG (Digantung di Tiang Depan Meja Kasir)
+      // 3. KOPI RENTENG
       for (let i = 0; i < state.stock.kopi; i++) {
         const strand = i % 4;
         const tier = Math.floor(i / 4);
@@ -1577,7 +1732,7 @@
         clickableMeshes.push(mesh);
       }
 
-      // 4. GALON AIR (Rak Kanan Atas)
+      // 4. GALON AIR
       for (let i = 0; i < state.stock.galon; i++) {
         const g = new THREE.Group();
         const body = new THREE.Mesh(
@@ -1601,7 +1756,7 @@
         clickableMeshes.push(body);
       }
 
-      // 5. GAS ELPIJI 3KG (Rak Kanan Bawah)
+      // 5. GAS ELPIJI 3KG
       for (let i = 0; i < state.stock.gas; i++) {
         const g = new THREE.Group();
         const tank = new THREE.Mesh(
@@ -1626,7 +1781,7 @@
         clickableMeshes.push(tank);
       }
 
-      // 6. ROTI SOBEK (Di Dalam Etalase Kaca Atas)
+      // 6. ROTI SOBEK
       for (let i = 0; i < state.stock.roti; i++) {
         const col = i % 3;
         const row = Math.floor(i / 3);
@@ -1640,7 +1795,7 @@
         clickableMeshes.push(mesh);
       }
 
-      // 7. WAFER BISKUIT (Di Dalam Etalase Kaca Bawah)
+      // 7. WAFER BISKUIT
       for (let i = 0; i < state.stock.wafer; i++) {
         const col = i % 3;
         const row = Math.floor(i / 3);
@@ -1654,7 +1809,7 @@
         clickableMeshes.push(mesh);
       }
 
-      // 8. KERUPUK KALENG (Di Atas Meja Kasir Kiri)
+      // 8. KERUPUK KALENG
       for (let i = 0; i < state.stock.kerupuk; i++) {
         const mesh = new THREE.Mesh(
           new THREE.CylinderGeometry(0.14, 0.14, 0.28, 14),
@@ -1666,7 +1821,7 @@
         clickableMeshes.push(mesh);
       }
 
-      // 9. PERMEN TOPLES (Di Atas Meja Kasir Depan Etalase)
+      // 9. PERMEN TOPLES
       for (let i = 0; i < state.stock.permen; i++) {
         const mesh = new THREE.Mesh(
           new THREE.CylinderGeometry(0.09, 0.09, 0.2, 12),
@@ -1688,7 +1843,6 @@
     const shoeMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
     const hairMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
 
-    // Kaki Kiri + Sepatu (Pivot di pinggul y=0.72)
     const leftLegPivot = new THREE.Group();
     leftLegPivot.position.set(-0.13, 0.72, 0);
     const leftThigh = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.07, 0.62, 14), pantsMat);
@@ -1699,7 +1853,6 @@
     leftLegPivot.add(leftShoe);
     customerGroup.add(leftLegPivot);
 
-    // Kaki Kanan + Sepatu (Pivot di pinggul y=0.72)
     const rightLegPivot = new THREE.Group();
     rightLegPivot.position.set(0.13, 0.72, 0);
     const rightThigh = new THREE.Mesh(new THREE.CylinderGeometry(0.085, 0.07, 0.62, 14), pantsMat);
@@ -1710,7 +1863,6 @@
     rightLegPivot.add(rightShoe);
     customerGroup.add(rightLegPivot);
 
-    // Pinggul & Badan (Torso Silinder Organik + Bahu Bulat)
     const pelvis = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.18, 0.16, 16), pantsMat);
     pelvis.position.y = 0.76;
     customerGroup.add(pelvis);
@@ -1725,7 +1877,6 @@
     shoulders.position.y = 1.35;
     customerGroup.add(shoulders);
 
-    // Lengan Kiri (Pivot di bahu y=1.34)
     const leftArmPivot = new THREE.Group();
     leftArmPivot.position.set(-0.31, 1.34, 0);
     const leftSleeve = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), shirtMat);
@@ -1738,7 +1889,6 @@
     leftArmPivot.add(leftHand);
     customerGroup.add(leftArmPivot);
 
-    // Lengan Kanan (Pivot di bahu y=1.34)
     const rightArmPivot = new THREE.Group();
     rightArmPivot.position.set(0.31, 1.34, 0);
     const rightSleeve = new THREE.Mesh(new THREE.SphereGeometry(0.085, 12, 12), shirtMat);
@@ -1751,12 +1901,10 @@
     rightArmPivot.add(rightHand);
     customerGroup.add(rightArmPivot);
 
-    // Leher
     const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.14, 14), skinMat);
     neck.position.y = 1.44;
     customerGroup.add(neck);
 
-    // Grup Kepala + Wajah + Rambut / Aksesoris
     const headGroup = new THREE.Group();
     headGroup.position.set(0, 1.66, 0);
     customerGroup.add(headGroup);
@@ -1765,14 +1913,12 @@
     headMesh.scale.set(0.92, 1.05, 0.96);
     headGroup.add(headMesh);
 
-    // Telinga Kiri & Kanan
     [-0.19, 0.19].forEach(ex => {
       const ear = new THREE.Mesh(new THREE.SphereGeometry(0.042, 10, 10), skinMat);
       ear.position.set(ex, -0.01, 0);
       headGroup.add(ear);
     });
 
-    // Mata, Alis, Hidung & Mulut Senyum
     const eyeWhiteMat = new THREE.MeshBasicMaterial({ color: 0xffffff });
     const pupilMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
     [-0.072, 0.072].forEach(ex => {
@@ -1802,14 +1948,12 @@
     mouth.position.set(0, -0.072, 0.188);
     headGroup.add(mouth);
 
-    // Rambut Standar
     const hairCap = new THREE.Mesh(new THREE.SphereGeometry(0.218, 18, 16, 0, Math.PI * 2, 0, Math.PI * 0.58), hairMat);
     hairCap.scale.set(0.94, 1.06, 0.98);
     hairCap.rotation.x = -0.18;
     headGroup.add(hairCap);
 
-    // Aksesoris Spesifik Karakter:
-    // 1. Helm Ojol (Kang Ujang)
+    // Aksesoris Karakter
     const helmetGroup = new THREE.Group();
     const helmetShell = new THREE.Mesh(
       new THREE.SphereGeometry(0.235, 18, 16, 0, Math.PI * 2, 0, Math.PI * 0.65),
@@ -1825,7 +1969,6 @@
     helmetGroup.visible = false;
     headGroup.add(helmetGroup);
 
-    // 2. Kerudung / Jilbab (Bu Siti)
     const hijabGroup = new THREE.Group();
     const hijabMat = new THREE.MeshLambertMaterial({ color: 0xfce7f3 });
     const hijabHood = new THREE.Mesh(new THREE.SphereGeometry(0.232, 18, 18), hijabMat);
@@ -1838,7 +1981,6 @@
     hijabGroup.visible = false;
     headGroup.add(hijabGroup);
 
-    // 3. Peci Hitam (Pak RT)
     const peciMesh = new THREE.Mesh(
       new THREE.CylinderGeometry(0.185, 0.195, 0.12, 18),
       new THREE.MeshLambertMaterial({ color: 0x090d16 })
@@ -1848,7 +1990,6 @@
     peciMesh.visible = false;
     headGroup.add(peciMesh);
 
-    // 4. Tas Ransel Sekolah (Dek Rina)
     const backpackMesh = new THREE.Mesh(
       new THREE.BoxGeometry(0.28, 0.34, 0.15),
       new THREE.MeshLambertMaterial({ color: 0xef4444 })
@@ -1966,7 +2107,7 @@
       renderOrderUI();
     }
 
-    // ==================== TAP / SWIPE INTERACTION (TOUCH + POINTER) ====================
+    // ==================== TAP / SWIPE INTERACTION ====================
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let dragStartX = 0;
@@ -2100,46 +2241,111 @@
       saveGame();
     });
 
-    // ==================== KULAKAN & COURIER SYSTEM ====================
+    // ==================== KULAKAN MULTI-ITEM CART + VISUAL CARDS ====================
+    function getKulakanCartTotals() {
+      let totalPacks = 0;
+      let totalCost = 0;
+      Object.entries(kulakanCart).forEach(([id, packs]) => {
+        if (packs > 0) {
+          totalPacks += packs;
+          totalCost += packs * ITEMS_CONFIG[id].cost * ITEMS_CONFIG[id].pack;
+        }
+      });
+      return { totalPacks, totalCost };
+    }
+
     function renderKulakanModal() {
-      const list = document.getElementById('kulakan-list');
-      list.innerHTML = '';
+      const grid = document.getElementById('kulakan-grid');
+      grid.innerHTML = '';
+
+      const { totalPacks, totalCost } = getKulakanCartTotals();
 
       Object.values(ITEMS_CONFIG).forEach(item => {
         if (!state.unlockedItems[item.id]) return;
-        const cur = state.stock[item.id] || 0;
+        const curStock = state.stock[item.id] || 0;
+        const inCartPacks = kulakanCart[item.id] || 0;
+        const projectedStock = curStock + inCartPacks * item.pack;
         const packCost = item.cost * item.pack;
-        const isFull = cur >= item.max;
 
-        const row = document.createElement('div');
-        row.className = 'shop-item';
-        row.innerHTML = `
-          <div class="shop-item-info">
-            <strong>${item.name} (Stok: ${cur}/${item.max})</strong>
-            <span>1 Paket (+${item.pack} pcs) • Modal: ${formatRp(packCost)}</span>
+        const canAddMore = !courierOrder &&
+                           (projectedStock < item.max) &&
+                           (totalCost + packCost <= state.cash);
+
+        const card = document.createElement('div');
+        card.className = 'k-card' + (inCartPacks > 0 ? ' selected' : '');
+        card.innerHTML = `
+          <div class="k-card-top">
+            <div class="k-thumb" style="background:${item.bg};">${item.icon}</div>
+            <div class="k-meta">
+              <strong>${item.name}</strong>
+              <span class="k-stock">Stok: ${curStock}/${item.max} (+${item.pack}/pkt)</span>
+              <span class="k-price">${formatRp(packCost)} / paket</span>
+            </div>
           </div>
-          <button class="shop-buy-btn" ${isFull || state.cash < packCost || courierOrder ? 'disabled' : ''}>
-            ${courierOrder ? 'Kurir Jalan' : isFull ? 'Penuh' : 'Pesan'}
-          </button>
+          <div class="k-qty-bar">
+            <button class="k-qty-btn minus" ${inCartPacks <= 0 ? 'disabled' : ''}>−</button>
+            <span class="k-qty-label">${inCartPacks > 0 ? `${inCartPacks} Paket (+${inCartPacks * item.pack})` : (curStock >= item.max ? 'Stok Penuh' : '0 Paket')}</span>
+            <button class="k-qty-btn plus" ${!canAddMore ? 'disabled' : ''}>+</button>
+          </div>
         `;
-        row.querySelector('button').addEventListener('click', () => {
-          if (state.cash < packCost || courierOrder) return;
-          state.cash -= packCost;
-          const addQty = Math.min(item.pack, item.max - cur);
-          courierOrder = {
-            items: { [item.id]: addQty },
-            timer: 11,
-            arrived: false
-          };
-          playPop();
-          updateHUD();
-          saveGame();
-          closeModal('modal-kulakan');
-          showToast(`🛵 Pesanan ${item.name} dikirim ke kurir!`);
+
+        card.querySelector('.minus').addEventListener('click', () => {
+          if ((kulakanCart[item.id] || 0) > 0) {
+            kulakanCart[item.id]--;
+            playPop();
+            renderKulakanModal();
+          }
         });
-        list.appendChild(row);
+
+        card.querySelector('.plus').addEventListener('click', () => {
+          if (canAddMore) {
+            kulakanCart[item.id] = (kulakanCart[item.id] || 0) + 1;
+            playPop();
+            renderKulakanModal();
+          }
+        });
+
+        grid.appendChild(card);
       });
+
+      const remCash = state.cash - totalCost;
+      document.getElementById('k-cart-count').textContent = courierOrder
+        ? 'Kurir sedang dalam perjalanan mengantar pesanan!'
+        : `${totalPacks} paket dipilih • Sisa Kas: ${formatRp(remCash)}`;
+      document.getElementById('k-cart-total').textContent = `Total Modal: ${formatRp(totalCost)}`;
+
+      const checkoutBtn = document.getElementById('btn-checkout-kulakan');
+      checkoutBtn.disabled = courierOrder || totalPacks === 0 || totalCost > state.cash;
+      checkoutBtn.textContent = courierOrder ? '🛵 Kurir Jalan...' : `🚚 Pesan (${totalPacks} Paket)`;
     }
+
+    document.getElementById('btn-checkout-kulakan').addEventListener('click', () => {
+      const { totalPacks, totalCost } = getKulakanCartTotals();
+      if (courierOrder || totalPacks === 0 || totalCost > state.cash) return;
+
+      state.cash -= totalCost;
+      const orderedItems = {};
+      Object.entries(kulakanCart).forEach(([id, packs]) => {
+        if (packs > 0) {
+          const item = ITEMS_CONFIG[id];
+          const maxCanAdd = Math.max(0, item.max - (state.stock[id] || 0));
+          orderedItems[id] = Math.min(packs * item.pack, maxCanAdd);
+        }
+      });
+
+      kulakanCart = {};
+      courierOrder = {
+        items: orderedItems,
+        timer: 11,
+        arrived: false
+      };
+
+      playCash();
+      updateHUD();
+      saveGame();
+      closeModal('modal-kulakan');
+      showToast(`🛵 ${totalPacks} paket kulakan dikirim ke kurir!`);
+    });
 
     function receiveCourierDelivery() {
       if (!courierOrder || !courierOrder.arrived) return;
@@ -2154,7 +2360,7 @@
       rebuildStockMeshes();
       updateHUD();
       saveGame();
-      showToast('📦 Stok kulakan berhasil ditata ke rak!');
+      showToast('📦 Semua stok kulakan berhasil ditata ke rak!');
     }
 
     document.getElementById('courier-banner').addEventListener('click', () => {
@@ -2201,7 +2407,7 @@
         row.className = 'shop-item';
         row.innerHTML = `
           <div class="shop-item-info">
-            <strong>🍿 Display ${item.name}</strong>
+            <strong>${item.icon} Display ${item.name}</strong>
             <span>${unlocked ? 'Sudah tersedia di meja kasir' : lockedByLv ? `Butuh Warung Level ${item.reqWarungLv}` : `Buka display meja + bonus stok awal`}</span>
           </div>
           <button class="shop-buy-btn" ${unlocked || lockedByLv || state.cash < item.unlockCost ? 'disabled' : ''}>
@@ -2327,6 +2533,7 @@
         state = JSON.parse(JSON.stringify(DEFAULT_STATE));
         state.warungName = chosenName;
         tray = [];
+        kulakanCart = {};
         currentOrder = null;
         customerWalkState = 'none';
         customerGroup.visible = false;
@@ -2356,6 +2563,7 @@
     });
 
     document.getElementById('btn-open-kulakan').addEventListener('click', () => {
+      kulakanCart = {};
       renderKulakanModal();
       openModal('modal-kulakan');
     });
@@ -2423,7 +2631,6 @@
       const dt = Math.min((now - lastTime) / 1000, 0.1);
       lastTime = now;
 
-      // Traffic Movement
       trafficVehicles.forEach(v => {
         v.mesh.position.x += v.dir * v.speed * dt;
         if (v.dir === 1 && v.mesh.position.x > 34) v.mesh.position.x = -34;
@@ -2436,7 +2643,6 @@
         camera.position.set(Math.sin(angle) * 5.2 + 1.2, 2.25, -4.8 + Math.cos(angle) * 0.8);
         camera.lookAt(0, 1.45, -0.4);
       } else {
-        // Fixed Upright First-Person Camera
         currentYaw += (targetYaw - currentYaw) * Math.min(1, dt * 10);
         camera.up.set(0, 1, 0);
         camera.rotation.order = 'YXZ';
@@ -2444,7 +2650,6 @@
         camera.rotation.x = -0.14;
         camera.rotation.z = 0;
 
-        // Relaxed Game Clock
         state.timeMinutes += dt * 5.5;
         if (state.timeMinutes >= 22 * 60) {
           state.day++;
@@ -2453,7 +2658,6 @@
           showToast(`🌅 Hari ke-${state.day} dimulai!`);
         }
 
-        // Customer Walking & Waiting Logic
         if (customerWalkState === 'none') {
           nextCustomerTimer -= dt;
           if (nextCustomerTimer <= 0) spawnCustomer();
@@ -2472,7 +2676,6 @@
             playPop();
           }
         } else if (customerWalkState === 'waiting' && currentOrder) {
-          // Gerakan napas halus saat menunggu di depan kasir
           headGroup.rotation.y = Math.sin(now * 0.0022) * 0.12;
           torso.position.y = 1.1 + Math.sin(now * 0.004) * 0.008;
 
@@ -2508,7 +2711,6 @@
           }
         }
 
-        // Courier Delivery Animation & Timer
         const cBanner = document.getElementById('courier-banner');
         const cText = document.getElementById('courier-text');
         if (courierOrder) {
