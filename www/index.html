@@ -23,6 +23,7 @@
       background: #070b14;
       font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       color: #f8fafc;
+      touch-action: none;
     }
 
     #game-canvas {
@@ -32,6 +33,7 @@
       height: 100%;
       display: block;
       z-index: 1;
+      touch-action: none;
     }
 
     /* ==================== SPLASH SCREEN FALA STUDIO ==================== */
@@ -978,7 +980,7 @@
         <button class="modal-close" data-close="modal-how">✕</button>
       </div>
       <div class="modal-body" style="font-size:11.5px; color:#cbd5e1; line-height:1.55;">
-        <p>1. <strong>Layani Pembeli:</strong> Lihat pesanan di kartu atas, lalu ketuk barang 3D yang sesuai di <strong>Rak Kiri</strong>, <strong>Meja Kasir</strong> (Kopi Renteng & Jajanan), atau <strong>Rak Kanan</strong>.</p>
+        <p>1. <strong>Layani Pembeli:</strong> Lihat pesanan di kartu atas, lalu geser layar atau ketuk tombol arah ke <strong>Rak Kiri</strong>, <strong>Meja Kasir</strong> (Kopi Renteng & Jajanan), atau <strong>Rak Kanan</strong>.</p>
         <p>2. <strong>Serahkan Pesanan:</strong> Setelah semua pesanan masuk ke Baki, tekan tombol <strong>Serahkan</strong> untuk menerima pembayaran.</p>
         <p>3. <strong>Kulakan via Kurir:</strong> Jika stok menipis, buka menu <strong>Kulakan</strong>. Tunggu beberapa detik sampai motor kurir berhenti di depan warung, lalu <strong>ketuk paket/banner kurir</strong> untuk membongkar stok ke rak.</p>
         <p>4. <strong>Upgrade Warung & Jajanan:</strong> Naikkan <strong>Level Warung</strong> di menu Upgrade untuk membuka jajanan meja baru seperti <strong>Roti Sobek, Wafer Biskuit, Kerupuk Kaleng,</strong> dan <strong>Permen Toples</strong>!</p>
@@ -1072,7 +1074,8 @@
     let nameModalMode = 'new';
     let tray = [];
     let currentOrder = null;
-    let nextCustomerTimer = 2.5;
+    let customerWalkState = 'none'; // 'none' | 'walking_in' | 'waiting' | 'walking_out'
+    let nextCustomerTimer = 2.0;
     let courierOrder = null;
 
     function saveGame() {
@@ -1158,6 +1161,7 @@
 
     // Camera Yaw Control (Left / Center / Right)
     const YAW_PRESETS = { left: 0.72, center: 0, right: -0.72 };
+    let currentViewName = 'center';
     let targetYaw = 0;
     let currentYaw = 0;
 
@@ -1238,7 +1242,7 @@
       warungGroup.add(stripe);
     }
 
-    // Dynamic Warung Name Banner (Double-sided so readable inside & outside)
+    // Dynamic Warung Name Banner
     let bannerInsideMesh = null;
     let bannerOutsideMesh = null;
 
@@ -1661,21 +1665,31 @@
       }
     }
 
-    // ==================== CUSTOMER 3D MESH ====================
+    // ==================== CUSTOMER 3D MESH (WITH WALKING LEGS & ARMS) ====================
     const customerGroup = new THREE.Group();
-    const custBody = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.95, 0.38), new THREE.MeshLambertMaterial({ color: 0xa855f7 }));
-    custBody.position.y = 0.85;
+    const legMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+
+    const custLeftLeg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.56, 0.24), legMat);
+    custLeftLeg.position.set(-0.16, 0.28, 0);
+    customerGroup.add(custLeftLeg);
+
+    const custRightLeg = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.56, 0.24), legMat);
+    custRightLeg.position.set(0.16, 0.28, 0);
+    customerGroup.add(custRightLeg);
+
+    const custBody = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.78, 0.36), new THREE.MeshLambertMaterial({ color: 0xa855f7 }));
+    custBody.position.y = 0.94;
     customerGroup.add(custBody);
 
-    const custHead = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.48, 0.48), new THREE.MeshLambertMaterial({ color: 0xfdba74 }));
-    custHead.position.y = 1.62;
+    const custHead = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.46, 0.46), new THREE.MeshLambertMaterial({ color: 0xfdba74 }));
+    custHead.position.y = 1.58;
     customerGroup.add(custHead);
 
-    const custHair = new THREE.Mesh(new THREE.BoxGeometry(0.52, 0.16, 0.52), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
-    custHair.position.y = 1.9;
+    const custHair = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.16, 0.5), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
+    custHair.position.y = 1.85;
     customerGroup.add(custHair);
 
-    customerGroup.position.set(0, 0, -1.85);
+    customerGroup.position.set(0, 0, -7.2);
     customerGroup.visible = false;
     scene.add(customerGroup);
 
@@ -1692,14 +1706,20 @@
         id => state.unlockedItems[id] && state.stock[id] > 0
       );
       if (availableIds.length === 0) {
-        nextCustomerTimer = 4;
+        nextCustomerTimer = 3.5;
         return;
       }
 
       const tpl = CUSTOMERS_POOL[Math.floor(Math.random() * CUSTOMERS_POOL.length)];
       custBody.material.color.setHex(tpl.shirt);
       custHair.material.color.setHex(tpl.hair);
+
+      // Mulai jalan kaki dari pinggir jalan seberang menuju meja kasir
+      const startX = (Math.random() < 0.5 ? -1 : 1) * (1.8 + Math.random() * 1.4);
+      customerGroup.position.set(startX, 0, -6.8);
+      customerGroup.rotation.y = 0;
       customerGroup.visible = true;
+      customerWalkState = 'walking_in';
 
       const countTypes = Math.min(availableIds.length, Math.random() < 0.45 ? 1 : 2);
       const shuffled = [...availableIds].sort(() => Math.random() - 0.5);
@@ -1712,17 +1732,14 @@
       currentOrder = {
         ...tpl,
         reqs,
-        maxPatience: 55,
-        patience: 55
+        maxPatience: 58,
+        patience: 58
       };
-
-      renderOrderUI();
-      playPop();
     }
 
     function renderOrderUI() {
       const card = document.getElementById('order-card');
-      if (!currentOrder) {
+      if (!currentOrder || customerWalkState !== 'waiting') {
         card.classList.add('hidden');
         return;
       }
@@ -1758,7 +1775,7 @@
       }
 
       let canServe = false;
-      if (currentOrder && tray.length > 0) {
+      if (currentOrder && customerWalkState === 'waiting' && tray.length > 0) {
         const reqEntries = Object.entries(currentOrder.reqs);
         const exactMatch = reqEntries.every(([id, need]) => tray.filter(x => x === id).length === need) &&
                            tray.length === reqEntries.reduce((s, [, n]) => s + n, 0);
@@ -1768,40 +1785,63 @@
       renderOrderUI();
     }
 
-    // ==================== TAP / SWIPE INTERACTION ====================
+    // ==================== TAP / SWIPE INTERACTION (TOUCH + POINTER) ====================
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
-    let pointerDownX = 0;
-    let pointerDownY = 0;
-    let pointerDownTime = 0;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let dragStartTime = 0;
+    let isDragging = false;
+    let swipeHandled = false;
 
-    canvas.addEventListener('pointerdown', (e) => {
+    function handleSwipeStep(dx) {
+      if (dx > 0) {
+        // Geser jari ke kanan -> menoleh ke Rak Kiri
+        if (currentViewName === 'right') setCameraView('center');
+        else if (currentViewName === 'center') setCameraView('left');
+      } else {
+        // Geser jari ke kiri -> menoleh ke Rak Kanan
+        if (currentViewName === 'left') setCameraView('center');
+        else if (currentViewName === 'center') setCameraView('right');
+      }
+    }
+
+    function onPointerStart(x, y) {
       if (!isPlaying) return;
-      pointerDownX = e.clientX;
-      pointerDownY = e.clientY;
-      pointerDownTime = performance.now();
-    });
+      dragStartX = x;
+      dragStartY = y;
+      dragStartTime = performance.now();
+      isDragging = true;
+      swipeHandled = false;
+    }
 
-    canvas.addEventListener('pointerup', (e) => {
-      if (!isPlaying) return;
-      const dx = e.clientX - pointerDownX;
-      const dy = e.clientY - pointerDownY;
-      const dt = performance.now() - pointerDownTime;
+    function onPointerMove(x, y) {
+      if (!isPlaying || !isDragging || swipeHandled) return;
+      const dx = x - dragStartX;
+      const dy = y - dragStartY;
+      if (Math.abs(dx) > 38 && Math.abs(dx) > Math.abs(dy)) {
+        handleSwipeStep(dx);
+        swipeHandled = true;
+      }
+    }
 
-      if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy)) {
-        if (dx > 0) {
-          if (targetYaw === YAW_PRESETS.right) setCameraView('center');
-          else setCameraView('left');
-        } else {
-          if (targetYaw === YAW_PRESETS.left) setCameraView('center');
-          else setCameraView('right');
-        }
+    function onPointerEnd(x, y) {
+      if (!isPlaying || !isDragging) return;
+      isDragging = false;
+      if (swipeHandled) return;
+
+      const dx = x - dragStartX;
+      const dy = y - dragStartY;
+      const dt = performance.now() - dragStartTime;
+
+      if (Math.abs(dx) > 35 && Math.abs(dx) > Math.abs(dy)) {
+        handleSwipeStep(dx);
         return;
       }
 
-      if (Math.hypot(dx, dy) < 16 && dt < 350) {
-        pointer.x = (e.clientX / window.innerWidth) * 2 - 1;
-        pointer.y = -(e.clientY / window.innerHeight) * 2 + 1;
+      if (Math.hypot(dx, dy) < 18 && dt < 400) {
+        pointer.x = (x / window.innerWidth) * 2 - 1;
+        pointer.y = -(y / window.innerHeight) * 2 + 1;
         raycaster.setFromCamera(pointer, camera);
 
         if (courierOrder && courierOrder.arrived) {
@@ -1824,9 +1864,40 @@
           }
         }
       }
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      onPointerStart(e.clientX, e.clientY);
     });
 
+    canvas.addEventListener('pointermove', (e) => {
+      onPointerMove(e.clientX, e.clientY);
+    });
+
+    canvas.addEventListener('pointerup', (e) => {
+      onPointerEnd(e.clientX, e.clientY);
+    });
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 0) {
+        onPointerStart(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length > 0) {
+        onPointerMove(e.touches[0].clientX, e.touches[0].clientY);
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchend', (e) => {
+      if (e.changedTouches.length > 0) {
+        onPointerEnd(e.changedTouches[0].clientX, e.changedTouches[0].clientY);
+      }
+    }, { passive: true });
+
     function setCameraView(view) {
+      currentViewName = view;
       targetYaw = YAW_PRESETS[view] ?? 0;
       document.querySelectorAll('.nav-btn').forEach(btn => {
         btn.classList.toggle('active', btn.dataset.view === view);
@@ -1847,14 +1918,15 @@
     });
 
     document.getElementById('btn-serve').addEventListener('click', () => {
-      if (!currentOrder) return;
+      if (!currentOrder || customerWalkState !== 'waiting') return;
       const earned = tray.reduce((sum, id) => sum + ITEMS_CONFIG[id].sell, 0);
       state.cash += earned;
       state.reputation = Math.min(100, state.reputation + 1);
       tray = [];
       currentOrder = null;
-      customerGroup.visible = false;
-      nextCustomerTimer = 3.0;
+      customerWalkState = 'walking_out';
+      customerGroup.rotation.y = Math.PI;
+      nextCustomerTimer = 2.5;
 
       playCash();
       showToast(`✅ Pesanan selesai! +${formatRp(earned)}`);
@@ -2091,6 +2163,7 @@
         state.warungName = chosenName;
         tray = [];
         currentOrder = null;
+        customerWalkState = 'none';
         customerGroup.visible = false;
         courierOrder = null;
         courierGroup.visible = false;
@@ -2198,11 +2271,32 @@
           showToast(`🌅 Hari ke-${state.day} dimulai!`);
         }
 
-        // Customer Logic
-        if (!currentOrder) {
+        // Customer Walking & Waiting Logic
+        if (customerWalkState === 'none') {
           nextCustomerTimer -= dt;
           if (nextCustomerTimer <= 0) spawnCustomer();
-        } else {
+        } else if (customerWalkState === 'walking_in') {
+          const targetZ = -1.85;
+          const stepSpeed = 2.6 * dt;
+          customerGroup.position.x += (0 - customerGroup.position.x) * Math.min(1, dt * 3.2);
+          customerGroup.position.z = Math.min(targetZ, customerGroup.position.z + stepSpeed);
+
+          // Animasi ayunan langkah kaki & badan saat berjalan
+          const swing = Math.sin(now * 0.014) * 0.45;
+          custLeftLeg.rotation.x = swing;
+          custRightLeg.rotation.x = -swing;
+          customerGroup.position.y = Math.abs(Math.sin(now * 0.014)) * 0.04;
+
+          if (customerGroup.position.z >= targetZ - 0.02) {
+            customerGroup.position.set(0, 0, targetZ);
+            custLeftLeg.rotation.x = 0;
+            custRightLeg.rotation.x = 0;
+            customerWalkState = 'waiting';
+            renderOrderUI();
+            updateTrayUI();
+            playPop();
+          }
+        } else if (customerWalkState === 'waiting' && currentOrder) {
           currentOrder.patience -= dt;
           const pct = Math.max(0, (currentOrder.patience / currentOrder.maxPatience) * 100);
           const bar = document.getElementById('patience-bar');
@@ -2213,12 +2307,29 @@
             tray.forEach(id => state.stock[id]++);
             tray = [];
             rebuildStockMeshes();
-            updateTrayUI();
             state.reputation = Math.max(10, state.reputation - 4);
             currentOrder = null;
-            customerGroup.visible = false;
-            nextCustomerTimer = 3.5;
+            customerWalkState = 'walking_out';
+            customerGroup.rotation.y = Math.PI;
+            updateTrayUI();
+            nextCustomerTimer = 3.0;
             showToast('😤 Pembeli kelamaan menunggu & pergi!');
+          }
+        } else if (customerWalkState === 'walking_out') {
+          customerGroup.position.z -= 2.8 * dt;
+          customerGroup.position.x += 1.4 * dt;
+
+          const swing = Math.sin(now * 0.015) * 0.45;
+          custLeftLeg.rotation.x = swing;
+          custRightLeg.rotation.x = -swing;
+          customerGroup.position.y = Math.abs(Math.sin(now * 0.015)) * 0.04;
+
+          if (customerGroup.position.z <= -7.2) {
+            customerGroup.visible = false;
+            customerGroup.position.y = 0;
+            custLeftLeg.rotation.x = 0;
+            custRightLeg.rotation.x = 0;
+            customerWalkState = 'none';
           }
         }
 
