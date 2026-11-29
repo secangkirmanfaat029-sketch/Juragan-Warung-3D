@@ -1291,7 +1291,10 @@
     // ==================== ASSET LOADER (.GLB & TEXTURES WITH SAFE FALLBACK) ====================
     const ASSET_PATHS = {
       models: {
-        customerWarga: './assets/models/customer_warga.glb',
+        customerWargaVariants: [
+          './assets/models/customer_warga_1.glb',
+          './assets/models/customer_warga_2.glb'
+        ],
         courierBike: './assets/models/courier_bike.glb',
         trafficCar: './assets/models/traffic_car.glb',
         fridgeDrink: './assets/models/fridge_drink.glb'
@@ -1304,7 +1307,9 @@
       }
     };
 
-    const loadedGLTFTemplates = {};
+    const loadedGLTFTemplates = {
+      customerWargaList: []
+    };
     const gltfLoader = typeof THREE.GLTFLoader === 'function' ? new THREE.GLTFLoader() : null;
     const texLoader = new THREE.TextureLoader();
 
@@ -1329,6 +1334,31 @@
           // Aman: file belum di-upload atau belum tersedia, fallback tetap dipakai
         }
       );
+    }
+
+    function loadCustomerVariants(urls, onAnyLoaded) {
+      if (!gltfLoader || !Array.isArray(urls)) return;
+      urls.forEach((url) => {
+        gltfLoader.load(
+          url,
+          (gltf) => {
+            if (gltf && gltf.scene) {
+              gltf.scene.traverse((child) => {
+                if (child.isMesh) {
+                  child.castShadow = true;
+                  child.receiveShadow = true;
+                }
+              });
+              loadedGLTFTemplates.customerWargaList.push(gltf.scene);
+              if (typeof onAnyLoaded === 'function') onAnyLoaded(gltf.scene);
+            }
+          },
+          undefined,
+          () => {
+            // Aman: salah satu varian belum tersedia atau gagal di-load
+          }
+        );
+      });
     }
 
     function applyExternalTexture(url, targetMat, repeatX = 1, repeatY = 1) {
@@ -2415,13 +2445,20 @@
     applyExternalTexture(ASSET_PATHS.textures.woodPlank, woodMat, 2, 2);
     applyExternalTexture(ASSET_PATHS.textures.roofTile, tileRoofMat, 6, 6);
 
-    loadExternalGLTF('customerWarga', ASSET_PATHS.models.customerWarga, (tplScene) => {
+    function applyRandomCustomerGLTF() {
+      const list = loadedGLTFTemplates.customerWargaList;
+      if (!list || list.length === 0) return;
+      const chosen = list[Math.floor(Math.random() * list.length)];
       customerFallbackGroup.visible = false;
       customerGLTFHolder.visible = true;
       while (customerGLTFHolder.children.length > 0) customerGLTFHolder.remove(customerGLTFHolder.children[0]);
-      const inst = tplScene.clone(true);
+      const inst = chosen.clone(true);
       fitModelToHeight(inst, 1.65);
       customerGLTFHolder.add(inst);
+    }
+
+    loadCustomerVariants(ASSET_PATHS.models.customerWargaVariants, () => {
+      applyRandomCustomerGLTF();
     });
 
     loadExternalGLTF('courierBike', ASSET_PATHS.models.courierBike, (tplScene) => {
@@ -2483,6 +2520,7 @@
 
       const tpl = CUSTOMERS_POOL[Math.floor(Math.random() * CUSTOMERS_POOL.length)];
       applyCharacterAppearance(tpl);
+      applyRandomCustomerGLTF();
 
       customerSideDir = Math.random() < 0.5 ? -1 : 1;
       const startX = customerSideDir * -24;
