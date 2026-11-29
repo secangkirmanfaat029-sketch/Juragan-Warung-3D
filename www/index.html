@@ -313,6 +313,12 @@
       display: none;
     }
 
+    .hud-top-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
     .hud-top {
       display: flex;
       align-items: flex-start;
@@ -424,13 +430,12 @@
       justify-content: center;
     }
 
-    /* ==================== COMPACT ORDER CARD & COURIER BANNER ==================== */
-    .hud-center-top {
+    /* ==================== TOP-LEFT ORDER CARD & COURIER BANNER ==================== */
+    .hud-left-row {
       display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 5px;
-      margin-top: -2px;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
     }
 
     #order-card {
@@ -439,9 +444,9 @@
       color: #0f172a;
       border: 2px solid #f59e0b;
       border-radius: 12px;
-      padding: 6px 11px;
-      min-width: 225px;
-      max-width: 330px;
+      padding: 6px 10px;
+      width: 235px;
+      max-width: 260px;
       box-shadow: 0 6px 18px rgba(0, 0, 0, 0.32);
       transition: transform 0.2s ease, opacity 0.2s ease;
     }
@@ -454,15 +459,15 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 3px;
+      gap: 6px;
+      margin-bottom: 2px;
     }
 
     .cust-info {
       display: flex;
       align-items: center;
-      gap: 5px;
-      font-size: 11px;
+      gap: 4px;
+      font-size: 10.5px;
       font-weight: 800;
     }
 
@@ -471,16 +476,17 @@
       color: #b45309;
       padding: 1px 5px;
       border-radius: 5px;
-      font-size: 9px;
+      font-size: 8.5px;
       font-weight: 700;
     }
 
     .patience-wrap {
-      width: 56px;
+      width: 48px;
       height: 5px;
       background: #e2e8f0;
       border-radius: 999px;
       overflow: hidden;
+      flex-shrink: 0;
     }
 
     .patience-bar {
@@ -491,24 +497,27 @@
     }
 
     .cust-quote {
-      font-size: 9.5px;
+      font-size: 9px;
       font-style: italic;
       color: #475569;
       margin-bottom: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .order-items {
       display: flex;
       flex-wrap: wrap;
-      gap: 4px;
+      gap: 3.5px;
     }
 
     .order-chip {
       background: #f1f5f9;
       border: 1px solid #cbd5e1;
       border-radius: 6px;
-      padding: 2px 6px;
-      font-size: 10px;
+      padding: 2px 5.5px;
+      font-size: 9.5px;
       font-weight: 700;
       color: #1e293b;
     }
@@ -524,13 +533,13 @@
       background: rgba(15, 23, 42, 0.92);
       border: 1px solid #38bdf8;
       color: #e0f2fe;
-      padding: 4px 12px;
+      padding: 4px 11px;
       border-radius: 999px;
-      font-size: 10.5px;
+      font-size: 10px;
       font-weight: 700;
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 6px;
       box-shadow: 0 4px 14px rgba(0, 0, 0, 0.4);
     }
 
@@ -993,7 +1002,7 @@
       <button id="btn-continue" class="menu-btn btn-continue">
         <div>
           <span class="btn-title">▶ Lanjutkan Jaga</span>
-          <span id="continue-sub" class="btn-sub">Hari ke-1 • Kas Rp 100.000</span>
+          <span id="continue-sub" class="btn-sub">Hari ke-1 • Kas Rp 115.000</span>
         </div>
         <span style="font-size:18px;">🏪</span>
       </button>
@@ -1022,45 +1031,47 @@
 
   <!-- IN-GAME HUD -->
   <div id="hud" class="hidden">
-    <div class="hud-top">
-      <div class="stats-bar">
-        <button id="btn-home" class="home-mini-btn" title="Menu Utama">🏠</button>
-        <span id="hud-day" class="day-pill">HARI 1</span>
-        <span id="hud-time">🕒 08:00</span>
-        <span>Kas: <span id="hud-cash" class="cash-text">Rp 100.000</span></span>
-        <span class="rep-text">⭐ <span id="hud-rep">100%</span></span>
-      </div>
-
-      <div class="top-actions">
-        <button id="btn-open-kulakan" class="action-btn btn-kulakan">
-          🚚 Kulakan
-          <span id="kulakan-badge" class="notif-dot" style="display:none;">!</span>
-        </button>
-        <button id="btn-open-upgrade" class="action-btn btn-upgrade">
-          ⚡ Upgrade
-        </button>
-        <button id="btn-toggle-sound" class="action-btn btn-sound">🔊</button>
-      </div>
-    </div>
-
-    <div class="hud-center-top">
-      <div id="order-card" class="hidden">
-        <div class="order-header">
-          <div class="cust-info">
-            <span id="cust-avatar">🧑</span>
-            <span id="cust-name">Pembeli</span>
-            <span id="cust-role" class="cust-role">Warga</span>
-          </div>
-          <div class="patience-wrap">
-            <div id="patience-bar" class="patience-bar"></div>
-          </div>
+    <div class="hud-top-stack">
+      <div class="hud-top">
+        <div class="stats-bar">
+          <button id="btn-home" class="home-mini-btn" title="Menu Utama">🏠</button>
+          <span id="hud-day" class="day-pill">HARI 1</span>
+          <span id="hud-time">🕒 08:00</span>
+          <span>Kas: <span id="hud-cash" class="cash-text">Rp 115.000</span></span>
+          <span class="rep-text">⭐ <span id="hud-rep">100%</span></span>
         </div>
-        <div id="cust-quote" class="cust-quote">"Beli kebutuhan harian ya..."</div>
-        <div id="order-items" class="order-items"></div>
+
+        <div class="top-actions">
+          <button id="btn-open-kulakan" class="action-btn btn-kulakan">
+            🚚 Kulakan
+            <span id="kulakan-badge" class="notif-dot" style="display:none;">!</span>
+          </button>
+          <button id="btn-open-upgrade" class="action-btn btn-upgrade">
+            ⚡ Upgrade
+          </button>
+          <button id="btn-toggle-sound" class="action-btn btn-sound">🔊</button>
+        </div>
       </div>
 
-      <div id="courier-banner" class="hidden">
-        <span id="courier-text">🛵 Kurir kulakan sedang menuju warung (12d)...</span>
+      <div class="hud-left-row">
+        <div id="order-card" class="hidden">
+          <div class="order-header">
+            <div class="cust-info">
+              <span id="cust-avatar">🧑</span>
+              <span id="cust-name">Pembeli</span>
+              <span id="cust-role" class="cust-role">Warga</span>
+            </div>
+            <div class="patience-wrap">
+              <div id="patience-bar" class="patience-bar"></div>
+            </div>
+          </div>
+          <div id="cust-quote" class="cust-quote">"Beli kebutuhan harian ya..."</div>
+          <div id="order-items" class="order-items"></div>
+        </div>
+
+        <div id="courier-banner" class="hidden">
+          <span id="courier-text">🛵 Kurir kulakan sedang menuju warung (11d)...</span>
+        </div>
       </div>
     </div>
 
@@ -1085,7 +1096,7 @@
     </div>
   </div>
 
-  <!-- MODAL KULAKAN (GRID GAMBAR + PESAN SEKALIGUS) -->
+  <!-- MODAL KULAKAN -->
   <div id="modal-kulakan" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-head">
@@ -1141,10 +1152,10 @@
         <button class="modal-close" data-close="modal-how">✕</button>
       </div>
       <div class="modal-body" style="font-size:11.5px; color:#cbd5e1; line-height:1.55;">
-        <p>1. <strong>Layani Pembeli:</strong> Lihat pesanan di kartu atas, lalu geser layar atau ketuk tombol arah ke <strong>Rak Kiri</strong>, <strong>Meja Kasir</strong> (Kopi Renteng & Jajanan), atau <strong>Rak Kanan</strong>.</p>
-        <p>2. <strong>Serahkan Pesanan:</strong> Setelah semua pesanan masuk ke Baki, tekan tombol <strong>Serahkan</strong> untuk menerima pembayaran.</p>
-        <p>3. <strong>Kulakan Sekaligus via Kurir:</strong> Buka menu <strong>Kulakan</strong>, tekan tombol <strong>+</strong> pada beberapa barang yang mau distok sekaligus, lalu tekan <strong>Pesan Sekarang</strong>. Tunggu motor kurir tiba di depan warung dan ketuk paketnya!</p>
-        <p>4. <strong>Upgrade Warung & Jajanan:</strong> Naikkan <strong>Level Warung</strong> di menu Upgrade untuk membuka jajanan meja baru seperti <strong>Roti Sobek, Wafer Biskuit, Kerupuk Kaleng,</strong> dan <strong>Permen Toples</strong>!</p>
+        <p>1. <strong>Layani Pembeli:</strong> Pembeli berjalan dari kiri/kanan jalan melewati zebra cross. Siapkan barang pesanan di Baki lalu tekan <strong>Serahkan</strong>.</p>
+        <p>2. <strong>Lampu Penyeberangan & Lalu Lintas:</strong> Saat pembeli menyeberang di zebra cross, lampu merah penyeberangan aktif dan kendaraan otomatis berhenti.</p>
+        <p>3. <strong>Kulakan Sekaligus via Kurir:</strong> Buka menu <strong>Kulakan</strong>, tekan tombol <strong>+</strong> pada beberapa barang, lalu tekan <strong>Pesan Sekarang</strong>. Ketuk paket motor kurir saat tiba untuk menata stok ke rak.</p>
+        <p>4. <strong>Upgrade Warung & Jajanan:</strong> Naikkan <strong>Level Warung</strong> di menu Upgrade untuk membuka jajanan meja baru.</p>
       </div>
     </div>
   </div>
@@ -1236,9 +1247,11 @@
     let tray = [];
     let currentOrder = null;
     let customerWalkState = 'none';
+    let customerSideDir = 1;
+    let customerExitDir = 1;
     let nextCustomerTimer = 2.0;
     let courierOrder = null;
-    let kulakanCart = {}; // { itemId: jumlahPaket }
+    let kulakanCart = {};
 
     function saveGame() {
       localStorage.setItem('jw3d_save_v1', JSON.stringify(state));
@@ -1340,28 +1353,99 @@
     shopBulb.position.set(0, 2.65, 0.2);
     scene.add(shopBulb);
 
-    // Ground & Road
+    // Ground, Sidewalk & Road
     const groundMat = new THREE.MeshLambertMaterial({ color: 0x4d7c0f });
     const ground = new THREE.Mesh(new THREE.PlaneGeometry(90, 90), groundMat);
     ground.rotation.x = -Math.PI / 2;
     scene.add(ground);
 
+    const sidewalkFront = new THREE.Mesh(
+      new THREE.BoxGeometry(90, 0.08, 2.3),
+      new THREE.MeshLambertMaterial({ color: 0xcbd5e1 })
+    );
+    sidewalkFront.position.set(0, 0.04, -1.65);
+    scene.add(sidewalkFront);
+
+    const sidewalkAcross = new THREE.Mesh(
+      new THREE.BoxGeometry(90, 0.08, 1.8),
+      new THREE.MeshLambertMaterial({ color: 0x94a3b8 })
+    );
+    sidewalkAcross.position.set(0, 0.04, -7.45);
+    scene.add(sidewalkAcross);
+
     const road = new THREE.Mesh(
-      new THREE.PlaneGeometry(90, 5.4),
+      new THREE.PlaneGeometry(90, 4.2),
       new THREE.MeshLambertMaterial({ color: 0x1e293b })
     );
     road.rotation.x = -Math.PI / 2;
-    road.position.set(0, 0.01, -4.2);
+    road.position.set(0, 0.02, -4.7);
     scene.add(road);
 
     for (let x = -36; x <= 36; x += 4) {
       const dash = new THREE.Mesh(
-        new THREE.PlaneGeometry(2.0, 0.16),
+        new THREE.PlaneGeometry(1.9, 0.14),
         new THREE.MeshBasicMaterial({ color: 0xf8fafc })
       );
       dash.rotation.x = -Math.PI / 2;
-      dash.position.set(x, 0.02, -4.2);
+      dash.position.set(x, 0.03, -4.7);
       scene.add(dash);
+    }
+
+    // ==================== ZEBRA CROSS & LAMPU PENYEBERANGAN ====================
+    const CROSSWALK_X = 0.0;
+    const CROSSWALK_HALF_W = 1.35;
+
+    for (let i = -3; i <= 3; i++) {
+      const stripe = new THREE.Mesh(
+        new THREE.PlaneGeometry(2.6, 0.34),
+        new THREE.MeshBasicMaterial({ color: 0xf8fafc })
+      );
+      stripe.rotation.x = -Math.PI / 2;
+      stripe.position.set(CROSSWALK_X, 0.035, -4.7 + i * 0.56);
+      scene.add(stripe);
+    }
+
+    const pedSignalGroup = new THREE.Group();
+    pedSignalGroup.position.set(1.75, 0, -2.55);
+
+    const sigPole = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.055, 0.07, 2.75, 12),
+      new THREE.MeshLambertMaterial({ color: 0x334155 })
+    );
+    sigPole.position.y = 1.375;
+    pedSignalGroup.add(sigPole);
+
+    const sigBox = new THREE.Mesh(
+      new THREE.BoxGeometry(0.28, 0.56, 0.22),
+      new THREE.MeshLambertMaterial({ color: 0x0f172a })
+    );
+    sigBox.position.y = 2.55;
+    pedSignalGroup.add(sigBox);
+
+    const redLampMat = new THREE.MeshBasicMaterial({ color: 0x450a0a });
+    const redLampMesh = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 12), redLampMat);
+    redLampMesh.position.set(0, 2.66, 0.12);
+    pedSignalGroup.add(redLampMesh);
+
+    const greenLampMat = new THREE.MeshBasicMaterial({ color: 0x22c55e });
+    const greenLampMesh = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 12), greenLampMat);
+    greenLampMesh.position.set(0, 2.43, 0.12);
+    pedSignalGroup.add(greenLampMesh);
+
+    scene.add(pedSignalGroup);
+
+    function isPedestrianCrossing() {
+      return customerWalkState === 'crossing_in' || customerWalkState === 'crossing_out';
+    }
+
+    function setCrossingLights(crossingActive) {
+      if (crossingActive) {
+        redLampMat.color.setHex(0xef4444);
+        greenLampMat.color.setHex(0x052e16);
+      } else {
+        redLampMat.color.setHex(0x450a0a);
+        greenLampMat.color.setHex(0x22c55e);
+      }
     }
 
     // ==================== WARUNG BUILDING & BANNER ====================
@@ -1424,12 +1508,12 @@
         bannerInsideMesh.material.map = tex;
         bannerInsideMesh.material.needsUpdate = true;
 
+        bannerOutsideMesh.material.map.dispose();
         bannerOutsideMesh.material.map = tex;
         bannerOutsideMesh.material.needsUpdate = true;
       }
     }
 
-    // Main Cashier Counter
     const counterBase = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.96, 0.85), woodMat);
     counterBase.position.set(0, 0.48, -0.85);
     warungGroup.add(counterBase);
@@ -1478,21 +1562,21 @@
 
     function buildSideShelf(xPos, rotY) {
       const g = new THREE.Group();
-      g.position.set(xPos, 0, 0.45);
+      g.position.set(xPos, 0, 0.55);
       g.rotation.y = rotY;
 
-      const back = new THREE.Mesh(new THREE.BoxGeometry(2.3, 2.35, 0.06), woodMat);
-      back.position.set(0, 1.18, -0.26);
+      const back = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.35, 0.06), woodMat);
+      back.position.set(0, 1.18, -0.24);
       g.add(back);
 
       [0.18, 1.12, 2.08].forEach(y => {
-        const plank = new THREE.Mesh(new THREE.BoxGeometry(2.34, 0.07, 0.56), new THREE.MeshLambertMaterial({ color: 0xc2410c }));
+        const plank = new THREE.Mesh(new THREE.BoxGeometry(2.24, 0.07, 0.52), new THREE.MeshLambertMaterial({ color: 0xc2410c }));
         plank.position.set(0, y, 0);
         g.add(plank);
       });
 
-      [-1.12, 1.12].forEach(x => {
-        const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.35, 0.56), woodMat);
+      [-1.06, 1.06].forEach(x => {
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.08, 2.35, 0.52), woodMat);
         post.position.set(x, 1.18, 0);
         g.add(post);
       });
@@ -1533,11 +1617,11 @@
       scene.add(h);
     }
 
-    buildHouse(-13.5, -10.8, 0xfef3c7, 0xb91c1c, 0.95);
-    buildHouse(-6.5,  -10.2, 0xe0f2fe, 0x1d4ed8, 1.0);
-    buildHouse(0.5,   -10.5, 0xdbeafe, 0x9a3412, 1.05);
-    buildHouse(7.8,   -10.0, 0xdcfce7, 0x15803d, 0.95);
-    buildHouse(14.8,  -10.8, 0xfce7f3, 0x86198f, 1.0);
+    buildHouse(-13.5, -11.2, 0xfef3c7, 0xb91c1c, 0.95);
+    buildHouse(-6.5,  -10.8, 0xe0f2fe, 0x1d4ed8, 1.0);
+    buildHouse(0.5,   -11.0, 0xdbeafe, 0x9a3412, 1.05);
+    buildHouse(7.8,   -10.6, 0xdcfce7, 0x15803d, 0.95);
+    buildHouse(14.8,  -11.2, 0xfce7f3, 0x86198f, 1.0);
 
     function buildTree(x, z) {
       const t = new THREE.Group();
@@ -1550,56 +1634,143 @@
       t.add(leaves);
       scene.add(t);
     }
-    [-10, -3.2, 4.2, 11.2].forEach(tx => buildTree(tx, -8.4));
+    [-10, -3.2, 4.2, 11.2].forEach(tx => buildTree(tx, -8.9));
 
     [-9, 0, 9].forEach(lx => {
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 4.2), new THREE.MeshLambertMaterial({ color: 0x475569 }));
-      pole.position.set(lx, 2.1, -7.1);
+      pole.position.set(lx, 2.1, -7.8);
       scene.add(pole);
 
       const arm = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.9), new THREE.MeshLambertMaterial({ color: 0x475569 }));
-      arm.position.set(lx, 4.15, -6.7);
+      arm.position.set(lx, 4.15, -7.4);
       scene.add(arm);
 
       const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.16), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
-      bulb.position.set(lx, 4.05, -6.3);
+      bulb.position.set(lx, 4.05, -7.0);
       scene.add(bulb);
 
       const pt = new THREE.PointLight(0xfef08a, 0, 11);
-      pt.position.set(lx, 3.9, -6.2);
+      pt.position.set(lx, 3.9, -6.9);
       scene.add(pt);
       streetLights.push(pt);
     });
 
+    // ==================== DETAILED MOTORCYCLE + HUMAN RIDER BUILDER ====================
+    function buildDetailedMotorRider(bikeHex, jacketHex, helmetHex, hasBox = false) {
+      const g = new THREE.Group();
+      const bikeMat = new THREE.MeshLambertMaterial({ color: bikeHex });
+      const tireMat = new THREE.MeshLambertMaterial({ color: 0x0f172a });
+      const rimMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
+      const darkMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+
+      [-0.52, 0.52].forEach(wx => {
+        const tire = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.075, 10, 18), tireMat);
+        tire.position.set(wx, 0.24, 0);
+        g.add(tire);
+
+        const rim = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.08, 12), rimMat);
+        rim.rotation.x = Math.PI / 2;
+        rim.position.set(wx, 0.24, 0);
+        g.add(rim);
+      });
+
+      const lowerBody = new THREE.Mesh(new THREE.BoxGeometry(0.86, 0.24, 0.34), bikeMat);
+      lowerBody.position.set(-0.02, 0.44, 0);
+      g.add(lowerBody);
+
+      const frontFairing = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.46, 0.36), bikeMat);
+      frontFairing.position.set(0.36, 0.62, 0);
+      frontFairing.rotation.z = -0.25;
+      g.add(frontFairing);
+
+      const seat = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.11, 0.32), darkMat);
+      seat.position.set(-0.18, 0.62, 0);
+      g.add(seat);
+
+      const handleBar = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.64, 10), rimMat);
+      handleBar.rotation.x = Math.PI / 2;
+      handleBar.position.set(0.34, 0.92, 0);
+      g.add(handleBar);
+
+      [-0.24, 0.24].forEach(mz => {
+        const mirrorStem = new THREE.Mesh(new THREE.CylinderGeometry(0.012, 0.012, 0.18, 8), rimMat);
+        mirrorStem.position.set(0.36, 1.01, mz);
+        g.add(mirrorStem);
+
+        const mirrorHead = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.06, 0.12), darkMat);
+        mirrorHead.position.set(0.36, 1.1, mz);
+        g.add(mirrorHead);
+      });
+
+      const exhaust = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.055, 0.58, 10), rimMat);
+      exhaust.rotation.z = Math.PI / 2;
+      exhaust.position.set(-0.34, 0.36, -0.2);
+      g.add(exhaust);
+
+      const headLight = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 10), new THREE.MeshBasicMaterial({ color: 0xfef08a }));
+      headLight.position.set(0.53, 0.78, 0);
+      g.add(headLight);
+
+      const riderJacket = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.16, 0.48, 14), new THREE.MeshLambertMaterial({ color: jacketHex }));
+      riderJacket.position.set(-0.06, 0.92, 0);
+      riderJacket.rotation.z = 0.16;
+      g.add(riderJacket);
+
+      const riderPants = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.18, 0.34), darkMat);
+      riderPants.position.set(0.04, 0.66, 0);
+      g.add(riderPants);
+
+      [-0.18, 0.18].forEach(az => {
+        const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.045, 0.38, 10), new THREE.MeshLambertMaterial({ color: jacketHex }));
+        arm.position.set(0.16, 0.98, az);
+        arm.rotation.z = -0.85;
+        g.add(arm);
+      });
+
+      const helmetGroup = new THREE.Group();
+      helmetGroup.position.set(0.02, 1.34, 0);
+
+      const helmetShell = new THREE.Mesh(new THREE.SphereGeometry(0.195, 16, 16), new THREE.MeshLambertMaterial({ color: helmetHex }));
+      helmetGroup.add(helmetShell);
+
+      const visor = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.2, 0.2, 0.11, 14, 1, true, -0.65, 1.3),
+        new THREE.MeshPhongMaterial({ color: 0x0f172a, transparent: true, opacity: 0.75, side: THREE.DoubleSide })
+      );
+      visor.rotation.y = Math.PI / 2;
+      visor.position.set(0.02, 0.01, 0);
+      helmetGroup.add(visor);
+
+      g.add(helmetGroup);
+
+      if (hasBox) {
+        const boxMesh = new THREE.Mesh(
+          new THREE.BoxGeometry(0.56, 0.48, 0.5),
+          new THREE.MeshBasicMaterial({ map: makeLabelTexture('#d97706', '#fef08a', 'PAKET', 'KULAKAN', '#ffffff') })
+        );
+        boxMesh.position.set(-0.56, 0.88, 0);
+        boxMesh.userData = { isCourierBox: true };
+        g.add(boxMesh);
+      }
+
+      return g;
+    }
+
     // ==================== PASSING TRAFFIC VEHICLES ====================
     const trafficVehicles = [];
     const CAR_COLORS = [0xef4444, 0x3b82f6, 0xfacc15, 0xf8fafc, 0x10b981, 0x8b5cf6];
+    const BIKE_COLORS = [0xef4444, 0x2563eb, 0xf59e0b, 0x10b981];
 
     function createVehicle(isMotorcycle, dir) {
       const g = new THREE.Group();
       const color = CAR_COLORS[Math.floor(Math.random() * CAR_COLORS.length)];
-      const bodyMat = new THREE.MeshLambertMaterial({ color });
 
       if (isMotorcycle) {
-        const frame = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.25, 1.25, 10), bodyMat);
-        frame.rotation.z = Math.PI / 2;
-        frame.position.y = 0.46;
-        g.add(frame);
-
-        [-0.44, 0.44].forEach(wx => {
-          const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.07, 8, 16), new THREE.MeshLambertMaterial({ color: 0x0f172a }));
-          wheel.position.set(wx, 0.28, 0);
-          g.add(wheel);
-        });
-
-        const rider = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.15, 0.68, 12), new THREE.MeshLambertMaterial({ color: 0x1e293b }));
-        rider.position.set(-0.05, 0.96, 0);
-        g.add(rider);
-
-        const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 14, 14), new THREE.MeshLambertMaterial({ color: 0xfbbf24 }));
-        head.position.set(-0.05, 1.46, 0);
-        g.add(head);
+        const bCol = BIKE_COLORS[Math.floor(Math.random() * BIKE_COLORS.length)];
+        const motor = buildDetailedMotorRider(bCol, 0x1e293b, 0xfbbf24, false);
+        g.add(motor);
       } else {
+        const bodyMat = new THREE.MeshLambertMaterial({ color });
         const chassis = new THREE.Mesh(new THREE.BoxGeometry(2.7, 0.66, 1.32), bodyMat);
         chassis.position.y = 0.52;
         g.add(chassis);
@@ -1614,58 +1785,31 @@
           wheel.position.set(wx, 0.28, wz);
           g.add(wheel);
         });
+
+        const headLight = new THREE.Mesh(
+          new THREE.SphereGeometry(0.11),
+          new THREE.MeshBasicMaterial({ color: 0xfef08a })
+        );
+        headLight.position.set(1.36, 0.55, 0);
+        g.add(headLight);
       }
 
-      const headLight = new THREE.Mesh(
-        new THREE.SphereGeometry(0.11),
-        new THREE.MeshBasicMaterial({ color: 0xfef08a })
-      );
-      headLight.position.set(isMotorcycle ? 0.62 : 1.36, 0.55, 0);
-      g.add(headLight);
-
       g.rotation.y = dir === 1 ? 0 : Math.PI;
-      g.position.set(dir === 1 ? -32 : 32, 0, dir === 1 ? -3.35 : -5.15);
+      g.position.set(dir === 1 ? -32 : 32, 0, dir === 1 ? -5.55 : -3.85);
       scene.add(g);
-      return { mesh: g, dir, speed: (isMotorcycle ? 7.5 : 6.2) + Math.random() * 2.5 };
+      return { mesh: g, dir, speed: (isMotorcycle ? 7.2 : 6.0) + Math.random() * 2.2 };
     }
 
     for (let i = 0; i < 4; i++) {
       const dir = i % 2 === 0 ? 1 : -1;
       const v = createVehicle(i % 2 === 1, dir);
-      v.mesh.position.x = -20 + i * 13;
+      v.mesh.position.x = -22 + i * 14;
       trafficVehicles.push(v);
     }
 
     // ==================== COURIER MOTORCYCLE 3D ====================
-    const courierGroup = new THREE.Group();
-    const cBike = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.26, 1.35, 12), new THREE.MeshLambertMaterial({ color: 0x0284c7 }));
-    cBike.rotation.z = Math.PI / 2;
-    cBike.position.y = 0.45;
-    courierGroup.add(cBike);
-
-    [-0.48, 0.48].forEach(wx => {
-      const wheel = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.08, 10, 18), new THREE.MeshLambertMaterial({ color: 0x0f172a }));
-      wheel.position.set(wx, 0.3, 0);
-      courierGroup.add(wheel);
-    });
-
-    const cRider = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.16, 0.72, 14), new THREE.MeshLambertMaterial({ color: 0x0369a1 }));
-    cRider.position.set(0.1, 0.96, 0);
-    courierGroup.add(cRider);
-
-    const cHelmet = new THREE.Mesh(new THREE.SphereGeometry(0.21, 16, 16), new THREE.MeshLambertMaterial({ color: 0x38bdf8 }));
-    cHelmet.position.set(0.1, 1.48, 0);
-    courierGroup.add(cHelmet);
-
-    const cBox = new THREE.Mesh(
-      new THREE.BoxGeometry(0.62, 0.55, 0.56),
-      new THREE.MeshBasicMaterial({ map: makeLabelTexture('#d97706', '#fef08a', 'PAKET', 'KULAKAN', '#ffffff') })
-    );
-    cBox.position.set(-0.48, 0.95, 0);
-    cBox.userData = { isCourierBox: true };
-    courierGroup.add(cBox);
-
-    courierGroup.position.set(-25, 0, -2.35);
+    const courierGroup = buildDetailedMotorRider(0x0284c7, 0x0369a1, 0x38bdf8, true);
+    courierGroup.position.set(-25, 0, -2.25);
     courierGroup.visible = false;
     scene.add(courierGroup);
 
@@ -1690,7 +1834,6 @@
       }
       clickableMeshes.length = 0;
 
-      // 1. MIE INSTAN
       for (let i = 0; i < state.stock.mie; i++) {
         const col = i % 6;
         const row = Math.floor(i / 6);
@@ -1698,27 +1841,25 @@
           new THREE.BoxGeometry(0.24, 0.28, 0.14),
           new THREE.MeshLambertMaterial({ map: TEX_MIE })
         );
-        mesh.position.set(-1.95 - row * 0.18, 1.32, -0.45 + col * 0.34);
+        mesh.position.set(-1.95 - row * 0.18, 1.32, -0.35 + col * 0.32);
         mesh.rotation.y = Math.PI / 2;
         mesh.userData = { itemId: 'mie' };
         stockGroup.add(mesh);
         clickableMeshes.push(mesh);
       }
 
-      // 2. BERAS 5KG
       for (let i = 0; i < state.stock.beras; i++) {
         const mesh = new THREE.Mesh(
-          new THREE.BoxGeometry(0.38, 0.56, 0.28),
+          new THREE.BoxGeometry(0.36, 0.52, 0.26),
           new THREE.MeshLambertMaterial({ map: TEX_BERAS })
         );
-        mesh.position.set(-2.02, 0.51, -0.35 + i * 0.48);
+        mesh.position.set(-1.98, 0.49, 0.12 + i * 0.46);
         mesh.rotation.y = Math.PI / 2;
         mesh.userData = { itemId: 'beras' };
         stockGroup.add(mesh);
         clickableMeshes.push(mesh);
       }
 
-      // 3. KOPI RENTENG
       for (let i = 0; i < state.stock.kopi; i++) {
         const strand = i % 4;
         const tier = Math.floor(i / 4);
@@ -1732,56 +1873,53 @@
         clickableMeshes.push(mesh);
       }
 
-      // 4. GALON AIR
       for (let i = 0; i < state.stock.galon; i++) {
         const g = new THREE.Group();
         const body = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.21, 0.21, 0.52, 16),
+          new THREE.CylinderGeometry(0.2, 0.2, 0.5, 16),
           new THREE.MeshPhongMaterial({ map: TEX_GALON, transparent: true, opacity: 0.88 })
         );
-        body.position.y = 0.26;
+        body.position.y = 0.25;
         g.add(body);
 
         const cap = new THREE.Mesh(
           new THREE.CylinderGeometry(0.07, 0.08, 0.1, 12),
           new THREE.MeshLambertMaterial({ color: 0x1d4ed8 })
         );
-        cap.position.y = 0.56;
+        cap.position.y = 0.54;
         g.add(cap);
 
-        g.position.set(2.02, 1.16, -0.35 + i * 0.48);
+        g.position.set(1.98, 1.16, 0.12 + i * 0.46);
         g.rotation.y = -Math.PI / 2;
         body.userData = { itemId: 'galon' };
         stockGroup.add(g);
         clickableMeshes.push(body);
       }
 
-      // 5. GAS ELPIJI 3KG
       for (let i = 0; i < state.stock.gas; i++) {
         const g = new THREE.Group();
         const tank = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.2, 0.2, 0.46, 16),
+          new THREE.CylinderGeometry(0.19, 0.19, 0.45, 16),
           new THREE.MeshLambertMaterial({ map: TEX_GAS })
         );
-        tank.position.y = 0.23;
+        tank.position.y = 0.225;
         g.add(tank);
 
         const ring = new THREE.Mesh(
-          new THREE.TorusGeometry(0.09, 0.02, 8, 16),
+          new THREE.TorusGeometry(0.085, 0.02, 8, 16),
           new THREE.MeshLambertMaterial({ color: 0x15803d })
         );
         ring.rotation.x = Math.PI / 2;
-        ring.position.y = 0.49;
+        ring.position.y = 0.48;
         g.add(ring);
 
-        g.position.set(2.02, 0.22, -0.35 + i * 0.48);
+        g.position.set(1.98, 0.22, 0.12 + i * 0.46);
         g.rotation.y = -Math.PI / 2;
         tank.userData = { itemId: 'gas' };
         stockGroup.add(g);
         clickableMeshes.push(tank);
       }
 
-      // 6. ROTI SOBEK
       for (let i = 0; i < state.stock.roti; i++) {
         const col = i % 3;
         const row = Math.floor(i / 3);
@@ -1795,7 +1933,6 @@
         clickableMeshes.push(mesh);
       }
 
-      // 7. WAFER BISKUIT
       for (let i = 0; i < state.stock.wafer; i++) {
         const col = i % 3;
         const row = Math.floor(i / 3);
@@ -1809,7 +1946,6 @@
         clickableMeshes.push(mesh);
       }
 
-      // 8. KERUPUK KALENG
       for (let i = 0; i < state.stock.kerupuk; i++) {
         const mesh = new THREE.Mesh(
           new THREE.CylinderGeometry(0.14, 0.14, 0.28, 14),
@@ -1821,7 +1957,6 @@
         clickableMeshes.push(mesh);
       }
 
-      // 9. PERMEN TOPLES
       for (let i = 0; i < state.stock.permen; i++) {
         const mesh = new THREE.Mesh(
           new THREE.CylinderGeometry(0.09, 0.09, 0.2, 12),
@@ -1953,7 +2088,6 @@
     hairCap.rotation.x = -0.18;
     headGroup.add(hairCap);
 
-    // Aksesoris Karakter
     const helmetGroup = new THREE.Group();
     const helmetShell = new THREE.Mesh(
       new THREE.SphereGeometry(0.235, 18, 16, 0, Math.PI * 2, 0, Math.PI * 0.65),
@@ -1998,7 +2132,7 @@
     backpackMesh.visible = false;
     customerGroup.add(backpackMesh);
 
-    customerGroup.position.set(0, 0, -7.2);
+    customerGroup.position.set(-14, 0, -7.2);
     customerGroup.visible = false;
     scene.add(customerGroup);
 
@@ -2037,11 +2171,12 @@
       const tpl = CUSTOMERS_POOL[Math.floor(Math.random() * CUSTOMERS_POOL.length)];
       applyCharacterAppearance(tpl);
 
-      const startX = (Math.random() < 0.5 ? -1 : 1) * (1.8 + Math.random() * 1.4);
-      customerGroup.position.set(startX, 0, -6.8);
-      customerGroup.rotation.y = 0;
+      customerSideDir = Math.random() < 0.5 ? -1 : 1;
+      const startX = customerSideDir * -13.5;
+      customerGroup.position.set(startX, 0, -7.25);
+      customerGroup.rotation.y = customerSideDir === -1 ? Math.PI / 2 : -Math.PI / 2;
       customerGroup.visible = true;
-      customerWalkState = 'walking_in';
+      customerWalkState = 'side_in';
 
       const countTypes = Math.min(availableIds.length, Math.random() < 0.45 ? 1 : 2);
       const shuffled = [...availableIds].sort(() => Math.random() - 0.5);
@@ -2054,8 +2189,8 @@
       currentOrder = {
         ...tpl,
         reqs,
-        maxPatience: 58,
-        patience: 58
+        maxPatience: 62,
+        patience: 62
       };
     }
 
@@ -2230,9 +2365,10 @@
       state.reputation = Math.min(100, state.reputation + 1);
       tray = [];
       currentOrder = null;
-      customerWalkState = 'walking_out';
+      customerExitDir = Math.random() < 0.5 ? -1 : 1;
+      customerWalkState = 'crossing_out';
       customerGroup.rotation.y = Math.PI;
-      nextCustomerTimer = 2.5;
+      nextCustomerTimer = 2.6;
 
       playCash();
       showToast(`✅ Pesanan selesai! +${formatRp(earned)}`);
@@ -2631,8 +2767,21 @@
       const dt = Math.min((now - lastTime) / 1000, 0.1);
       lastTime = now;
 
+      const crossingNow = isPedestrianCrossing();
+      setCrossingLights(crossingNow);
+
       trafficVehicles.forEach(v => {
-        v.mesh.position.x += v.dir * v.speed * dt;
+        const x = v.mesh.position.x;
+        const stopLineX = v.dir === 1 ? (CROSSWALK_X - CROSSWALK_HALF_W - 2.3) : (CROSSWALK_X + CROSSWALK_HALF_W + 2.3);
+        const approachingStopLine = v.dir === 1
+          ? (x < stopLineX && x > stopLineX - 4.2)
+          : (x > stopLineX && x < stopLineX + 4.2);
+
+        const shouldStop = crossingNow && approachingStopLine;
+        if (!shouldStop) {
+          v.mesh.position.x += v.dir * v.speed * dt;
+        }
+
         if (v.dir === 1 && v.mesh.position.x > 34) v.mesh.position.x = -34;
         if (v.dir === -1 && v.mesh.position.x < -34) v.mesh.position.x = 34;
       });
@@ -2661,14 +2810,27 @@
         if (customerWalkState === 'none') {
           nextCustomerTimer -= dt;
           if (nextCustomerTimer <= 0) spawnCustomer();
-        } else if (customerWalkState === 'walking_in') {
+        } else if (customerWalkState === 'side_in') {
+          const stepX = -customerSideDir * 3.1 * dt;
+          customerGroup.position.x += stepX;
+          animateWalkingLimbs(now);
+
+          const reachedCrossX = customerSideDir === -1
+            ? (customerGroup.position.x >= CROSSWALK_X)
+            : (customerGroup.position.x <= CROSSWALK_X);
+
+          if (reachedCrossX) {
+            customerGroup.position.x = CROSSWALK_X;
+            customerGroup.rotation.y = 0;
+            customerWalkState = 'crossing_in';
+          }
+        } else if (customerWalkState === 'crossing_in') {
           const targetZ = -1.85;
-          customerGroup.position.x += (0 - customerGroup.position.x) * Math.min(1, dt * 3.2);
           customerGroup.position.z = Math.min(targetZ, customerGroup.position.z + 2.5 * dt);
           animateWalkingLimbs(now);
 
           if (customerGroup.position.z >= targetZ - 0.02) {
-            customerGroup.position.set(0, 0, targetZ);
+            customerGroup.position.set(CROSSWALK_X, 0, targetZ);
             resetLimbsPose();
             customerWalkState = 'waiting';
             renderOrderUI();
@@ -2691,20 +2853,29 @@
             rebuildStockMeshes();
             state.reputation = Math.max(10, state.reputation - 4);
             currentOrder = null;
-            customerWalkState = 'walking_out';
+            customerExitDir = Math.random() < 0.5 ? -1 : 1;
+            customerWalkState = 'crossing_out';
             customerGroup.rotation.y = Math.PI;
             headGroup.rotation.y = 0;
             updateTrayUI();
             nextCustomerTimer = 3.0;
             showToast('😤 Pembeli kelamaan menunggu & pergi!');
           }
-        } else if (customerWalkState === 'walking_out') {
+        } else if (customerWalkState === 'crossing_out') {
           headGroup.rotation.y = 0;
-          customerGroup.position.z -= 2.8 * dt;
-          customerGroup.position.x += 1.4 * dt;
+          customerGroup.position.z -= 2.6 * dt;
           animateWalkingLimbs(now);
 
-          if (customerGroup.position.z <= -7.2) {
+          if (customerGroup.position.z <= -7.25) {
+            customerGroup.position.z = -7.25;
+            customerGroup.rotation.y = customerExitDir === 1 ? Math.PI / 2 : -Math.PI / 2;
+            customerWalkState = 'side_out';
+          }
+        } else if (customerWalkState === 'side_out') {
+          customerGroup.position.x += customerExitDir * 3.2 * dt;
+          animateWalkingLimbs(now);
+
+          if (Math.abs(customerGroup.position.x) >= 14.5) {
             customerGroup.visible = false;
             resetLimbsPose();
             customerWalkState = 'none';
