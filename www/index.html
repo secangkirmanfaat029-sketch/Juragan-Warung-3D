@@ -36,7 +36,6 @@
       touch-action: none;
     }
 
-    /* ==================== SPLASH SCREEN FALA STUDIO ==================== */
     #splash-screen {
       position: fixed;
       inset: 0;
@@ -144,7 +143,6 @@
       100% { opacity: 1; transform: translateY(0); }
     }
 
-    /* ==================== MAIN MENU ==================== */
     #main-menu {
       position: fixed;
       inset: 0;
@@ -297,7 +295,6 @@
       color: #cbd5e1;
     }
 
-    /* ==================== COMPACT IN-GAME HUD ==================== */
     #hud {
       position: fixed;
       inset: 0;
@@ -430,7 +427,6 @@
       justify-content: center;
     }
 
-    /* ==================== TOP-LEFT ORDER CARD & COURIER BANNER ==================== */
     .hud-left-row {
       display: flex;
       align-items: flex-start;
@@ -560,7 +556,6 @@
       to { transform: translateY(-2px); }
     }
 
-    /* ==================== COMPACT BOTTOM HUD ==================== */
     .hud-bottom {
       display: flex;
       align-items: flex-end;
@@ -674,7 +669,6 @@
       cursor: not-allowed;
     }
 
-    /* ==================== MODALS ==================== */
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -738,7 +732,6 @@
       gap: 8px;
     }
 
-    /* ==================== KULAKAN GRID CARDS + MULTI-CART ==================== */
     .kulakan-grid {
       display: grid;
       grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
@@ -889,7 +882,6 @@
       cursor: not-allowed;
     }
 
-    /* ==================== UPGRADE LIST ==================== */
     .shop-item {
       background: #2a1d14;
       border: 1px solid rgba(251, 191, 36, 0.22);
@@ -944,7 +936,6 @@
       outline: none;
     }
 
-    /* ==================== TOAST NOTIFICATION ==================== */
     #toast {
       position: fixed;
       top: 46px;
@@ -971,7 +962,6 @@
 <body>
   <canvas id="game-canvas"></canvas>
 
-  <!-- SPLASH SCREEN FALA STUDIO -->
   <div id="splash-screen">
     <div class="splash-glow"></div>
     <div class="studio-emblem">
@@ -992,7 +982,6 @@
     <div class="splash-skip">Ketuk layar untuk melewati</div>
   </div>
 
-  <!-- MAIN MENU -->
   <div id="main-menu" class="hidden">
     <div class="menu-left">
       <div class="studio-pill">⚡ Fala Studio Original 3D</div>
@@ -1029,7 +1018,6 @@
     </div>
   </div>
 
-  <!-- IN-GAME HUD -->
   <div id="hud" class="hidden">
     <div class="hud-top-stack">
       <div class="hud-top">
@@ -1096,7 +1084,6 @@
     </div>
   </div>
 
-  <!-- MODAL KULAKAN -->
   <div id="modal-kulakan" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-head">
@@ -1116,7 +1103,6 @@
     </div>
   </div>
 
-  <!-- MODAL UPGRADE -->
   <div id="modal-upgrade" class="modal-backdrop hidden">
     <div class="modal-card" style="max-width:520px;">
       <div class="modal-head">
@@ -1127,7 +1113,6 @@
     </div>
   </div>
 
-  <!-- MODAL NAMA WARUNG -->
   <div id="modal-name" class="modal-backdrop hidden">
     <div class="modal-card" style="max-width:380px;">
       <div class="modal-head">
@@ -1144,7 +1129,6 @@
     </div>
   </div>
 
-  <!-- MODAL CARA MAIN -->
   <div id="modal-how" class="modal-backdrop hidden">
     <div class="modal-card" style="max-width:440px;">
       <div class="modal-head">
@@ -1160,7 +1144,6 @@
     </div>
   </div>
 
-  <!-- MODAL PENGATURAN -->
   <div id="modal-settings" class="modal-backdrop hidden">
     <div class="modal-card" style="max-width:380px;">
       <div class="modal-head">
@@ -1180,7 +1163,6 @@
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
   <script>
-    // ==================== AUDIO SYNTHESIZER ====================
     let soundEnabled = true;
     let audioCtx = null;
 
@@ -1219,7 +1201,6 @@
       playTone(390, 'sawtooth', 0.18, 0.09, 0.2);
     }
 
-    // ==================== GAME DATA & STATE ====================
     const ITEMS_CONFIG = {
       mie:      { id: 'mie',      name: 'Mie Instan',     icon: '🍜', bg: 'linear-gradient(135deg,#dc2626,#991b1b)', sell: 3500,  cost: 2500,  pack: 6, max: 12, reqWarungLv: 1, unlockCost: 0 },
       beras:    { id: 'beras',    name: 'Beras 5kg',      icon: '🌾', bg: 'linear-gradient(135deg,#16a34a,#15803d)', sell: 68000, cost: 58000, pack: 2, max: 4,  reqWarungLv: 1, unlockCost: 0 },
@@ -1289,7 +1270,6 @@
       toastTimer = setTimeout(() => el.classList.remove('show'), 2300);
     }
 
-    // ==================== ASSET LOADER (.GLB & TEXTURES WITH SAFE FALLBACK) ====================
     const ASSET_PATHS = {
       models: {
         customerWargaVariants: [
@@ -1314,11 +1294,39 @@
     const gltfLoader = typeof THREE.GLTFLoader === 'function' ? new THREE.GLTFLoader() : null;
     const texLoader = new THREE.TextureLoader();
 
+    let activeCustomerMixer = null;
+    let activeCustomerWalkAction = null;
+    let fallbackLegBones = [];
+    let fallbackArmBones = [];
+
     function cloneGLTFModel(source) {
       if (THREE.SkeletonUtils && typeof THREE.SkeletonUtils.clone === 'function') {
         return THREE.SkeletonUtils.clone(source);
       }
       return source.clone(true);
+    }
+
+    function pickWalkClip(animations) {
+      if (!Array.isArray(animations) || animations.length === 0) return null;
+      const walkMatch = animations.find(a => /walk|locomotion|move|step/i.test(a.name || ''));
+      if (walkMatch) return walkMatch;
+      const runMatch = animations.find(a => /run|jog/i.test(a.name || ''));
+      if (runMatch) return runMatch;
+      return animations[0];
+    }
+
+    function collectFallbackLimbBones(rootObj) {
+      fallbackLegBones = [];
+      fallbackArmBones = [];
+      rootObj.traverse((node) => {
+        const n = (node.name || '').toLowerCase();
+        if (!n) return;
+        if (/(leg|thigh|calf|shin|foot|upleg|rightleg|leftleg|hip)/.test(n) && !/ik|target|pole/.test(n)) {
+          fallbackLegBones.push(node);
+        } else if (/(arm|shoulder|forearm|hand|upperarm|rightarm|leftarm)/.test(n) && !/ik|target|pole/.test(n)) {
+          fallbackArmBones.push(node);
+        }
+      });
     }
 
     function normalizeAndFitGLTF(rawScene, desiredHeight) {
@@ -1386,7 +1394,7 @@
         (gltf) => {
           if (gltf && gltf.scene) {
             loadedGLTFTemplates[key] = gltf.scene;
-            if (typeof onLoaded === 'function') onLoaded(gltf.scene);
+            if (typeof onLoaded === 'function') onLoaded(gltf.scene, gltf.animations || []);
           }
         },
         undefined,
@@ -1401,8 +1409,11 @@
           url,
           (gltf) => {
             if (gltf && gltf.scene) {
-              loadedGLTFTemplates.customerWargaList.push(gltf.scene);
-              if (typeof onAnyLoaded === 'function') onAnyLoaded(gltf.scene);
+              loadedGLTFTemplates.customerWargaList.push({
+                scene: gltf.scene,
+                animations: gltf.animations || []
+              });
+              if (typeof onAnyLoaded === 'function') onAnyLoaded();
             }
           },
           undefined,
@@ -1429,7 +1440,6 @@
       );
     }
 
-    // ==================== PROCEDURAL TEXTURES ====================
     function makeLabelTexture(bg, accent, title, sub, textColor = '#ffffff') {
       const c = document.createElement('canvas');
       c.width = 512;
@@ -1476,7 +1486,6 @@
       return tex;
     }
 
-    // ==================== THREE.JS SCENE SETUP ====================
     const canvas = document.getElementById('game-canvas');
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
@@ -1550,7 +1559,6 @@
       scene.add(dash);
     }
 
-    // ==================== ZEBRA CROSS & LAMPU PENYEBERANGAN ====================
     const CROSSWALK_X = 0.0;
     const CROSSWALK_HALF_W = 1.35;
 
@@ -1607,7 +1615,6 @@
       }
     }
 
-    // ==================== WARUNG BUILDING, GENTENG, KULKAS & BANNER ====================
     const warungGroup = new THREE.Group();
     scene.add(warungGroup);
 
@@ -1788,7 +1795,6 @@
     buildSideShelf(-2.12, Math.PI / 2);
     buildSideShelf(2.12, -Math.PI / 2);
 
-    // ==================== NEIGHBORHOOD HOUSES & STREET LAMPS ====================
     const streetLights = [];
     function buildHouse(x, z, wallHex, roofHex, scale = 1) {
       const h = new THREE.Group();
@@ -1856,7 +1862,6 @@
       streetLights.push(pt);
     });
 
-    // ==================== SCULPTED MOTORCYCLE + HUMAN RIDER BUILDER ====================
     function buildDetailedMotorRider(bikeHex, jacketHex, helmetHex, hasBox = false) {
       const g = new THREE.Group();
       const bikeMat = new THREE.MeshPhongMaterial({ color: bikeHex, shininess: 65 });
@@ -2037,7 +2042,6 @@
       return g;
     }
 
-    // ==================== SCULPTED TRAFFIC VEHICLES ====================
     const trafficVehicles = [];
     const CAR_COLORS = [0xef4444, 0x3b82f6, 0xfacc15, 0xf8fafc, 0x10b981, 0x8b5cf6];
     const BIKE_COLORS = [0xef4444, 0x2563eb, 0xf59e0b, 0x10b981];
@@ -2139,7 +2143,6 @@
       trafficVehicles.push(v);
     }
 
-    // ==================== COURIER MOTORCYCLE 3D ====================
     const courierRoot = new THREE.Group();
     const courierFallback = buildDetailedMotorRider(0x0284c7, 0x0369a1, 0x38bdf8, true);
     courierRoot.add(courierFallback);
@@ -2147,7 +2150,6 @@
     courierRoot.visible = false;
     scene.add(courierRoot);
 
-    // ==================== 3D STOCK ITEMS MESHES & RAYCASTING ====================
     const clickableMeshes = [];
     const stockGroup = new THREE.Group();
     scene.add(stockGroup);
@@ -2303,7 +2305,6 @@
       }
     }
 
-    // ==================== REALISTIC STYLIZED 3D HUMAN CHARACTER ====================
     const customerGroup = new THREE.Group();
     const customerFallbackGroup = new THREE.Group();
     customerGroup.add(customerFallbackGroup);
@@ -2476,13 +2477,17 @@
     customerGroup.visible = false;
     scene.add(customerGroup);
 
-    // ==================== KICK OFF EXTERNAL ASSETS LOADING ====================
     applyExternalTexture(ASSET_PATHS.textures.roadAsphalt, roadMat, 18, 1);
     applyExternalTexture(ASSET_PATHS.textures.floorTile, floorMat, 4, 4);
     applyExternalTexture(ASSET_PATHS.textures.woodPlank, woodMat, 2, 2);
     applyExternalTexture(ASSET_PATHS.textures.roofTile, tileRoofMat, 6, 6);
 
     function applyRandomCustomerGLTF() {
+      activeCustomerMixer = null;
+      activeCustomerWalkAction = null;
+      fallbackLegBones = [];
+      fallbackArmBones = [];
+
       const list = loadedGLTFTemplates.customerWargaList;
       if (!list || list.length === 0) {
         customerFallbackGroup.visible = true;
@@ -2490,8 +2495,8 @@
         return;
       }
 
-      const chosen = list[Math.floor(Math.random() * list.length)];
-      const cloned = cloneGLTFModel(chosen);
+      const chosenEntry = list[Math.floor(Math.random() * list.length)];
+      const cloned = cloneGLTFModel(chosenEntry.scene);
       const fitted = normalizeAndFitGLTF(cloned, 1.65);
 
       if (fitted) {
@@ -2499,15 +2504,26 @@
         customerGLTFHolder.visible = true;
         while (customerGLTFHolder.children.length > 0) customerGLTFHolder.remove(customerGLTFHolder.children[0]);
         customerGLTFHolder.add(fitted);
+
+        const clip = pickWalkClip(chosenEntry.animations);
+        if (clip) {
+          activeCustomerMixer = new THREE.AnimationMixer(fitted);
+          activeCustomerWalkAction = activeCustomerMixer.clipAction(clip);
+          activeCustomerWalkAction.setLoop(THREE.LoopRepeat, Infinity);
+          activeCustomerWalkAction.play();
+        } else {
+          collectFallbackLimbBones(fitted);
+        }
       } else {
-        // Fallback aman jika mesh gagal di-fit
         customerFallbackGroup.visible = true;
         customerGLTFHolder.visible = false;
       }
     }
 
     loadCustomerVariants(ASSET_PATHS.models.customerWargaVariants, () => {
-      applyRandomCustomerGLTF();
+      if (customerGroup.visible && !customerGLTFHolder.visible) {
+        applyRandomCustomerGLTF();
+      }
     });
 
     loadExternalGLTF('courierBike', ASSET_PATHS.models.courierBike, (tplScene) => {
@@ -2645,7 +2661,6 @@
       renderOrderUI();
     }
 
-    // ==================== TAP / SWIPE INTERACTION ====================
     const raycaster = new THREE.Raycaster();
     const pointer = new THREE.Vector2();
     let dragStartX = 0;
@@ -2780,7 +2795,6 @@
       saveGame();
     });
 
-    // ==================== KULAKAN MULTI-ITEM CART + VISUAL CARDS ====================
     function getKulakanCartTotals() {
       let totalPacks = 0;
       let totalCost = 0;
@@ -2906,7 +2920,6 @@
       if (courierOrder && courierOrder.arrived) receiveCourierDelivery();
     });
 
-    // ==================== UPGRADE SYSTEM (WARUNG & TABLE ITEMS) ====================
     function renderUpgradeModal() {
       const list = document.getElementById('upgrade-list');
       list.innerHTML = '';
@@ -2969,7 +2982,6 @@
       });
     }
 
-    // ==================== HUD & DAY/NIGHT CYCLE ====================
     function updateHUD() {
       document.getElementById('hud-day').textContent = `HARI ${state.day}`;
       const hrs = Math.floor(state.timeMinutes / 60) % 24;
@@ -3011,7 +3023,6 @@
       }
     }
 
-    // ==================== MENU & MODAL CONTROLS ====================
     function openModal(id) { document.getElementById(id).classList.remove('hidden'); }
     function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
 
@@ -3144,7 +3155,6 @@
     document.getElementById('splash-screen').addEventListener('click', dismissSplash);
     setTimeout(dismissSplash, 2600);
 
-    // ==================== MAIN ANIMATION LOOP ====================
     let lastTime = performance.now();
     let hudSyncAccum = 0;
 
@@ -3155,15 +3165,40 @@
       rightArmPivot.rotation.x = 0;
       customerGroup.position.y = 0;
       customerGLTFHolder.position.y = 0;
+
+      if (activeCustomerWalkAction) {
+        activeCustomerWalkAction.paused = true;
+        activeCustomerWalkAction.time = 0;
+        if (activeCustomerMixer) activeCustomerMixer.update(0.0001);
+      }
+      fallbackLegBones.forEach((b, idx) => {
+        b.rotation.x = (idx % 2 === 0 ? 1 : -1) * 0.04;
+      });
+      fallbackArmBones.forEach((b, idx) => {
+        b.rotation.x = (idx % 2 === 0 ? -1 : 1) * 0.04;
+      });
     }
 
-    function animateWalkingLimbs(now) {
+    function animateWalkingLimbs(now, dt) {
       const swing = Math.sin(now * 0.013) * 0.52;
       leftLegPivot.rotation.x = swing;
       rightLegPivot.rotation.x = -swing;
       leftArmPivot.rotation.x = -swing * 0.65;
       rightArmPivot.rotation.x = swing * 0.65;
       customerGroup.position.y = Math.abs(Math.sin(now * 0.013)) * 0.035;
+
+      if (activeCustomerMixer && activeCustomerWalkAction) {
+        activeCustomerWalkAction.paused = false;
+        activeCustomerWalkAction.play();
+        activeCustomerMixer.update(dt * 1.15);
+      } else {
+        fallbackLegBones.forEach((b, idx) => {
+          b.rotation.x = (idx % 2 === 0 ? 1 : -1) * swing * 0.65;
+        });
+        fallbackArmBones.forEach((b, idx) => {
+          b.rotation.x = (idx % 2 === 0 ? -1 : 1) * swing * 0.55;
+        });
+      }
     }
 
     function animate(now) {
@@ -3217,7 +3252,7 @@
         } else if (customerWalkState === 'side_in') {
           const stepX = -customerSideDir * 3.1 * dt;
           customerGroup.position.x += stepX;
-          animateWalkingLimbs(now);
+          animateWalkingLimbs(now, dt);
 
           const reachedCrossX = customerSideDir === -1
             ? (customerGroup.position.x >= CROSSWALK_X)
@@ -3231,7 +3266,7 @@
         } else if (customerWalkState === 'crossing_in') {
           const targetZ = -1.75;
           customerGroup.position.z = Math.min(targetZ, customerGroup.position.z + 2.5 * dt);
-          animateWalkingLimbs(now);
+          animateWalkingLimbs(now, dt);
 
           if (customerGroup.position.z >= targetZ - 0.02) {
             customerGroup.position.set(CROSSWALK_X, 0, targetZ);
@@ -3268,7 +3303,7 @@
         } else if (customerWalkState === 'crossing_out') {
           headGroup.rotation.y = 0;
           customerGroup.position.z -= 2.6 * dt;
-          animateWalkingLimbs(now);
+          animateWalkingLimbs(now, dt);
 
           if (customerGroup.position.z <= -7.25) {
             customerGroup.position.z = -7.25;
@@ -3277,7 +3312,7 @@
           }
         } else if (customerWalkState === 'side_out') {
           customerGroup.position.x += customerExitDir * 3.2 * dt;
-          animateWalkingLimbs(now);
+          animateWalkingLimbs(now, dt);
 
           if (Math.abs(customerGroup.position.x) >= 24.5) {
             customerGroup.visible = false;
