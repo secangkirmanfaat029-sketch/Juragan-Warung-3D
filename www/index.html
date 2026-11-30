@@ -797,8 +797,8 @@
       margin-top: 3px;
       display: flex;
       flex-direction: column;
-      gap: 1px;
-      font-size: 9.8px;
+      gap: 1.5px;
+      font-size: 10px;
       font-weight: 700;
     }
 
@@ -943,6 +943,60 @@
       font-size: 13px;
       font-weight: 700;
       outline: none;
+    }
+
+    .recap-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .recap-box {
+      background: #2a1d14;
+      border: 1px solid rgba(251, 191, 36, 0.25);
+      border-radius: 10px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .recap-box span {
+      display: block;
+      font-size: 10px;
+      color: #d6d3d1;
+      margin-bottom: 2px;
+    }
+
+    .recap-box strong {
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .recap-list-wrap {
+      background: #2a1d14;
+      border: 1px solid rgba(251, 191, 36, 0.22);
+      border-radius: 10px;
+      padding: 9px 11px;
+    }
+
+    .recap-list-title {
+      font-size: 11px;
+      font-weight: 800;
+      color: #fbbf24;
+      margin-bottom: 6px;
+    }
+
+    .recap-item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      padding: 4px 0;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+      color: #f5f5f4;
+    }
+
+    .recap-item-row:last-child {
+      border-bottom: none;
     }
 
     #toast {
@@ -1096,7 +1150,7 @@
   <div id="modal-kulakan" class="modal-backdrop hidden">
     <div class="modal-card">
       <div class="modal-head">
-        <h3>🚚 Grosir Kulakan Stok (Harga Beli & Harga Jual)</h3>
+        <h3>🚚 Grosir Kulakan Stok (Satuan Per Item)</h3>
         <button class="modal-close" data-close="modal-kulakan">✕</button>
       </div>
       <div class="modal-body">
@@ -1104,7 +1158,7 @@
       </div>
       <div class="kulakan-footer">
         <div class="k-summary">
-          <span id="k-cart-count">0 paket dipilih • Sisa Kas: Rp 115.000</span>
+          <span id="k-cart-count">0 item dipilih • Sisa Kas: Rp 115.000</span>
           <strong id="k-cart-total">Total Modal: Rp 0</strong>
         </div>
         <button id="btn-checkout-kulakan" class="k-checkout-btn" disabled>🚚 Pesan Sekarang</button>
@@ -1119,6 +1173,37 @@
         <button class="modal-close" data-close="modal-upgrade">✕</button>
       </div>
       <div id="upgrade-list" class="modal-body"></div>
+    </div>
+  </div>
+
+  <div id="modal-recap" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width:460px;">
+      <div class="modal-head">
+        <h3 id="recap-title">🌙 Warung Tutup — Rangkuman Hari 1</h3>
+      </div>
+      <div class="modal-body">
+        <div class="recap-grid">
+          <div class="recap-box">
+            <span>Pendapatan</span>
+            <strong id="recap-income" style="color:#4ade80;">Rp 0</strong>
+          </div>
+          <div class="recap-box">
+            <span>Pengeluaran</span>
+            <strong id="recap-expense" style="color:#f87171;">Rp 0</strong>
+          </div>
+          <div class="recap-box">
+            <span>Laba Bersih</span>
+            <strong id="recap-profit" style="color:#fbbf24;">Rp 0</strong>
+          </div>
+        </div>
+        <div class="recap-list-wrap">
+          <div class="recap-list-title">📦 Rincian Barang Terjual Hari Ini</div>
+          <div id="recap-sold-list"></div>
+        </div>
+        <button id="btn-next-day" class="menu-btn btn-new" style="justify-content:center; margin-top:4px;">
+          <span id="btn-next-day-label" class="btn-title">🌅 Buka Warung Hari ke-2</span>
+        </button>
+      </div>
     </div>
   </div>
 
@@ -1146,9 +1231,9 @@
       </div>
       <div class="modal-body" style="font-size:11.5px; color:#e7e5e4; line-height:1.55;">
         <p>1. <strong>Layani Pembeli:</strong> Pembeli berjalan dari kiri/kanan jalan melewati zebra cross. Siapkan barang pesanan di Baki lalu tekan <strong>Serahkan</strong>.</p>
-        <p>2. <strong>Lampu Penyeberangan & Lalu Lintas:</strong> Saat pembeli menyeberang di zebra cross, lampu merah penyeberangan aktif dan kendaraan otomatis berhenti.</p>
-        <p>3. <strong>Kulakan Sekaligus via Kurir:</strong> Buka menu <strong>Kulakan</strong>, cek harga beli & harga jualnya, lalu tekan <strong>Pesan Sekarang</strong>. Setelah paket diambil, kurir akan melaju pergi.</p>
-        <p>4. <strong>Upgrade Warung & Jajanan:</strong> Naikkan <strong>Level Warung</strong> di menu Upgrade untuk membuka jajanan meja baru.</p>
+        <p>2. <strong>POV Penjual Lebar:</strong> Geser layar ke kiri/kanan atau tekan tombol arah untuk menengok penuh ke samping rak kiri dan kanan.</p>
+        <p>3. <strong>Kulakan Per Item:</strong> Buka menu <strong>Kulakan</strong>, pilih jumlah item satuan sesuai kebutuhan, lalu tekan <strong>Pesan Sekarang</strong>.</p>
+        <p>4. <strong>Rangkuman Harian:</strong> Saat pukul 22:00 warung tutup dan menampilkan laporan pendapatan, pengeluaran, serta rincian barang terjual.</p>
       </div>
     </div>
   </div>
@@ -1213,15 +1298,21 @@
     }
 
     const ITEMS_CONFIG = {
-      mie:      { id: 'mie',      name: 'Mie Instan',     icon: '🍜', bg: 'linear-gradient(135deg,#dc2626,#991b1b)', sell: 3500,  cost: 2500,  pack: 6, max: 12, reqWarungLv: 1, unlockCost: 0 },
-      beras:    { id: 'beras',    name: 'Beras 5kg',      icon: '🌾', bg: 'linear-gradient(135deg,#16a34a,#15803d)', sell: 68000, cost: 58000, pack: 2, max: 4,  reqWarungLv: 1, unlockCost: 0 },
-      kopi:     { id: 'kopi',     name: 'Kopi Renteng',   icon: '☕', bg: 'linear-gradient(135deg,#4338ca,#1e1b4b)', sell: 2000,  cost: 1200,  pack: 6, max: 12, reqWarungLv: 1, unlockCost: 0 },
-      galon:    { id: 'galon',    name: 'Galon Air',      icon: '💧', bg: 'linear-gradient(135deg,#0284c7,#0369a1)', sell: 20000, cost: 15000, pack: 2, max: 4,  reqWarungLv: 1, unlockCost: 0 },
-      gas:      { id: 'gas',      name: 'Gas Elpiji 3kg', icon: '🧯', bg: 'linear-gradient(135deg,#059669,#065f46)', sell: 22000, cost: 17000, pack: 2, max: 4,  reqWarungLv: 1, unlockCost: 0 },
-      roti:     { id: 'roti',     name: 'Roti Sobek',     icon: '🍞', bg: 'linear-gradient(135deg,#d97706,#92400e)', sell: 8000,  cost: 5500,  pack: 3, max: 6,  reqWarungLv: 2, unlockCost: 75000 },
-      wafer:    { id: 'wafer',    name: 'Wafer Biskuit',  icon: '🧇', bg: 'linear-gradient(135deg,#b45309,#78350f)', sell: 6000,  cost: 4000,  pack: 3, max: 6,  reqWarungLv: 2, unlockCost: 90000 },
-      kerupuk:  { id: 'kerupuk',  name: 'Kerupuk Kaleng', icon: '🍘', bg: 'linear-gradient(135deg,#0ea5e9,#0369a1)', sell: 5000,  cost: 3200,  pack: 2, max: 4,  reqWarungLv: 3, unlockCost: 120000 },
-      permen:   { id: 'permen',   name: 'Permen Toples',  icon: '🍬', bg: 'linear-gradient(135deg,#ec4899,#9d174d)', sell: 1500,  cost: 800,   pack: 2, max: 4,  reqWarungLv: 3, unlockCost: 140000 }
+      mie:      { id: 'mie',      name: 'Mie Instan',     icon: '🍜', bg: 'linear-gradient(135deg,#dc2626,#991b1b)', sell: 3500,  cost: 2500,  max: 12, reqWarungLv: 1, unlockCost: 0 },
+      beras:    { id: 'beras',    name: 'Beras 5kg',      icon: '🌾', bg: 'linear-gradient(135deg,#16a34a,#15803d)', sell: 68000, cost: 58000, max: 4,  reqWarungLv: 1, unlockCost: 0 },
+      kopi:     { id: 'kopi',     name: 'Kopi Renteng',   icon: '☕', bg: 'linear-gradient(135deg,#4338ca,#1e1b4b)', sell: 2000,  cost: 1200,  max: 12, reqWarungLv: 1, unlockCost: 0 },
+      galon:    { id: 'galon',    name: 'Galon Air',      icon: '💧', bg: 'linear-gradient(135deg,#0284c7,#0369a1)', sell: 20000, cost: 15000, max: 4,  reqWarungLv: 1, unlockCost: 0 },
+      gas:      { id: 'gas',      name: 'Gas Elpiji 3kg', icon: '🧯', bg: 'linear-gradient(135deg,#059669,#065f46)', sell: 22000, cost: 17000, max: 4,  reqWarungLv: 1, unlockCost: 0 },
+      roti:     { id: 'roti',     name: 'Roti Sobek',     icon: '🍞', bg: 'linear-gradient(135deg,#d97706,#92400e)', sell: 8000,  cost: 5500,  max: 6,  reqWarungLv: 2, unlockCost: 75000 },
+      wafer:    { id: 'wafer',    name: 'Wafer Biskuit',  icon: '🧇', bg: 'linear-gradient(135deg,#b45309,#78350f)', sell: 6000,  cost: 4000,  max: 6,  reqWarungLv: 2, unlockCost: 90000 },
+      kerupuk:  { id: 'kerupuk',  name: 'Kerupuk Kaleng', icon: '🍘', bg: 'linear-gradient(135deg,#0ea5e9,#0369a1)', sell: 5000,  cost: 3200,  max: 4,  reqWarungLv: 3, unlockCost: 120000 },
+      permen:   { id: 'permen',   name: 'Permen Toples',  icon: '🍬', bg: 'linear-gradient(135deg,#ec4899,#9d174d)', sell: 1500,  cost: 800,   max: 4,  reqWarungLv: 3, unlockCost: 140000 }
+    };
+
+    const DEFAULT_DAILY_STATS = {
+      income: 0,
+      expense: 0,
+      soldItems: {}
     };
 
     const DEFAULT_STATE = {
@@ -1232,11 +1323,13 @@
       reputation: 100,
       warungLevel: 1,
       unlockedItems: { mie: true, beras: true, kopi: true, galon: true, gas: true, roti: false, wafer: false, kerupuk: false, permen: false },
-      stock: { mie: 8, beras: 3, kopi: 8, galon: 3, gas: 3, roti: 0, wafer: 0, kerupuk: 0, permen: 0 }
+      stock: { mie: 8, beras: 3, kopi: 8, galon: 3, gas: 3, roti: 0, wafer: 0, kerupuk: 0, permen: 0 },
+      dailyStats: JSON.parse(JSON.stringify(DEFAULT_DAILY_STATS))
     };
 
     let state = JSON.parse(JSON.stringify(DEFAULT_STATE));
     let isPlaying = false;
+    let isDayClosingPaused = false;
     let nameModalMode = 'new';
     let tray = [];
     let currentOrder = null;
@@ -1263,7 +1356,12 @@
             ...JSON.parse(JSON.stringify(DEFAULT_STATE)),
             ...parsed,
             unlockedItems: { ...DEFAULT_STATE.unlockedItems, ...(parsed.unlockedItems || {}) },
-            stock: { ...DEFAULT_STATE.stock, ...(parsed.stock || {}) }
+            stock: { ...DEFAULT_STATE.stock, ...(parsed.stock || {}) },
+            dailyStats: {
+              ...JSON.parse(JSON.stringify(DEFAULT_DAILY_STATS)),
+              ...(parsed.dailyStats || {}),
+              soldItems: { ...((parsed.dailyStats && parsed.dailyStats.soldItems) || {}) }
+            }
           };
           return true;
         }
@@ -1302,7 +1400,6 @@
       forceShowMainMenu();
     }, 2400);
 
-    // Mapping 1-per-1 aset model berdasarkan ID karakter pembeli
     const ASSET_PATHS = {
       models: {
         customersById: {
@@ -1543,13 +1640,14 @@
     scene.background = new THREE.Color(0x7dd3fc);
     scene.fog = new THREE.Fog(0x7dd3fc, 24, 68);
 
-    const camera = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 100);
-    const CAM_POS_GAME = new THREE.Vector3(0, 1.72, 1.38);
+    // POV penjual lebih luas & sudut nengok kiri-kanan maksimal ke samping
+    const camera = new THREE.PerspectiveCamera(66, window.innerWidth / window.innerHeight, 0.1, 100);
+    const CAM_POS_GAME = new THREE.Vector3(0, 1.72, 1.56);
     const CAM_POS_MENU = new THREE.Vector3(4.3, 2.15, -4.6);
     camera.up.set(0, 1, 0);
     camera.position.copy(CAM_POS_MENU);
 
-    const YAW_PRESETS = { left: 0.72, center: 0, right: -0.72 };
+    const YAW_PRESETS = { left: 1.28, center: 0, right: -1.28 };
     let currentViewName = 'center';
     let targetYaw = 0;
     let currentYaw = 0;
@@ -1603,12 +1701,13 @@
       scene.add(dash);
     }
 
-    const CROSSWALK_X = 0.0;
-    const CROSSWALK_HALF_W = 1.35;
+    // Marka penyeberangan (zebra cross) digeser agak ke kiri (X = -1.65)
+    const CROSSWALK_X = -1.65;
+    const CROSSWALK_HALF_W = 1.25;
 
     for (let i = -3; i <= 3; i++) {
       const stripe = new THREE.Mesh(
-        new THREE.PlaneGeometry(2.6, 0.34),
+        new THREE.PlaneGeometry(2.4, 0.34),
         new THREE.MeshBasicMaterial({ color: 0xf8fafc })
       );
       stripe.rotation.x = -Math.PI / 2;
@@ -1617,7 +1716,7 @@
     }
 
     const pedSignalGroup = new THREE.Group();
-    pedSignalGroup.position.set(1.75, 0, -2.55);
+    pedSignalGroup.position.set(CROSSWALK_X - 1.55, 0, -2.55);
 
     const sigPole = new THREE.Mesh(
       new THREE.CylinderGeometry(0.055, 0.07, 2.75, 12),
@@ -1717,18 +1816,19 @@
     let bannerInsideMesh = null;
     let bannerOutsideMesh = null;
 
+    // Spanduk nama warung diperkecil agar proporsional & tidak menghalangi pandangan ke jalan
     function updateWarungBanner() {
       const title = (state.warungName || 'WARUNG MAJU').toUpperCase();
       const tex = makeLabelTexture('#b91c1c', '#fde047', title, 'SEMBAKO LENGKAP • HARGA MERAKYAT', '#ffffff');
 
       if (!bannerInsideMesh) {
-        const geo = new THREE.PlaneGeometry(2.7, 0.62);
+        const geo = new THREE.PlaneGeometry(1.92, 0.42);
         bannerInsideMesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex }));
-        bannerInsideMesh.position.set(0, 2.42, -1.52);
+        bannerInsideMesh.position.set(0, 2.56, -1.52);
         warungGroup.add(bannerInsideMesh);
 
         bannerOutsideMesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ map: tex }));
-        bannerOutsideMesh.position.set(0, 2.42, -1.54);
+        bannerOutsideMesh.position.set(0, 2.56, -1.54);
         bannerOutsideMesh.rotation.y = Math.PI;
         warungGroup.add(bannerOutsideMesh);
       } else {
@@ -2726,7 +2826,7 @@
     }
 
     function onPointerStart(x, y) {
-      if (!isPlaying) return;
+      if (!isPlaying || isDayClosingPaused) return;
       dragStartX = x;
       dragStartY = y;
       dragStartTime = performance.now();
@@ -2735,7 +2835,7 @@
     }
 
     function onPointerMove(x, y) {
-      if (!isPlaying || !isDragging || swipeHandled) return;
+      if (!isPlaying || isDayClosingPaused || !isDragging || swipeHandled) return;
       const dx = x - dragStartX;
       const dy = y - dragStartY;
       if (Math.abs(dx) > 38 && Math.abs(dx) > Math.abs(dy)) {
@@ -2745,7 +2845,7 @@
     }
 
     function onPointerEnd(x, y) {
-      if (!isPlaying || !isDragging) return;
+      if (!isPlaying || isDayClosingPaused || !isDragging) return;
       isDragging = false;
       if (swipeHandled) return;
 
@@ -2825,6 +2925,13 @@
     document.getElementById('btn-serve').addEventListener('click', () => {
       if (!currentOrder || customerWalkState !== 'waiting') return;
       const earned = tray.reduce((sum, id) => sum + ITEMS_CONFIG[id].sell, 0);
+
+      // Catat pendapatan & jumlah item terjual ke rekap harian
+      state.dailyStats.income += earned;
+      tray.forEach(id => {
+        state.dailyStats.soldItems[id] = (state.dailyStats.soldItems[id] || 0) + 1;
+      });
+
       state.cash += earned;
       state.reputation = Math.min(100, state.reputation + 1);
       tray = [];
@@ -2841,53 +2948,54 @@
       saveGame();
     });
 
+    // Kulakan dihitung per satuan item
     function getKulakanCartTotals() {
-      let totalPacks = 0;
+      let totalItems = 0;
       let totalCost = 0;
-      Object.entries(kulakanCart).forEach(([id, packs]) => {
-        if (packs > 0) {
-          totalPacks += packs;
-          totalCost += packs * ITEMS_CONFIG[id].cost * ITEMS_CONFIG[id].pack;
+      Object.entries(kulakanCart).forEach(([id, qty]) => {
+        if (qty > 0) {
+          totalItems += qty;
+          totalCost += qty * ITEMS_CONFIG[id].cost;
         }
       });
-      return { totalPacks, totalCost };
+      return { totalItems, totalCost };
     }
 
     function renderKulakanModal() {
       const grid = document.getElementById('kulakan-grid');
       grid.innerHTML = '';
 
-      const { totalPacks, totalCost } = getKulakanCartTotals();
+      const { totalItems, totalCost } = getKulakanCartTotals();
       const isCourierBusy = Boolean(courierOrder || courierLeaving);
 
       Object.values(ITEMS_CONFIG).forEach(item => {
         if (!state.unlockedItems[item.id]) return;
         const curStock = state.stock[item.id] || 0;
-        const inCartPacks = kulakanCart[item.id] || 0;
-        const projectedStock = curStock + inCartPacks * item.pack;
-        const packCost = item.cost * item.pack;
+        const inCartQty = kulakanCart[item.id] || 0;
+        const projectedStock = curStock + inCartQty;
+        const unitCost = item.cost;
 
         const canAddMore = !isCourierBusy &&
                            (projectedStock < item.max) &&
-                           (totalCost + packCost <= state.cash);
+                           (totalCost + unitCost <= state.cash);
 
         const card = document.createElement('div');
-        card.className = 'k-card' + (inCartPacks > 0 ? ' selected' : '');
+        card.className = 'k-card' + (inCartQty > 0 ? ' selected' : '');
         card.innerHTML = `
           <div class="k-card-top">
             <div class="k-thumb" style="background:${item.bg};">${item.icon}</div>
             <div class="k-meta">
               <strong>${item.name}</strong>
-              <span class="k-stock">Stok: ${curStock}/${item.max} (+${item.pack}/pkt)</span>
+              <span class="k-stock">Stok: ${curStock}/${item.max} item</span>
               <div class="k-prices">
-                <span class="k-buy-price">Beli: ${formatRp(packCost)}/pkt (${formatRp(item.cost)}/pcs)</span>
-                <span class="k-sell-price">Jual: ${formatRp(item.sell)}/pcs</span>
+                <span class="k-buy-price">Harga Beli: ${formatRp(unitCost)}/item</span>
+                <span class="k-sell-price">Harga Jual: ${formatRp(item.sell)}/item</span>
               </div>
             </div>
           </div>
           <div class="k-qty-bar">
-            <button class="k-qty-btn minus" ${inCartPacks <= 0 ? 'disabled' : ''}>−</button>
-            <span class="k-qty-label">${inCartPacks > 0 ? `${inCartPacks} Paket (+${inCartPacks * item.pack})` : (curStock >= item.max ? 'Stok Penuh' : '0 Paket')}</span>
+            <button class="k-qty-btn minus" ${inCartQty <= 0 ? 'disabled' : ''}>−</button>
+            <span class="k-qty-label">${inCartQty > 0 ? `${inCartQty} Item` : (curStock >= item.max ? 'Stok Penuh' : '0 Item')}</span>
             <button class="k-qty-btn plus" ${!canAddMore ? 'disabled' : ''}>+</button>
           </div>
         `;
@@ -2914,25 +3022,27 @@
       const remCash = state.cash - totalCost;
       document.getElementById('k-cart-count').textContent = isCourierBusy
         ? 'Kurir masih bertugas mengantar/meninggalkan warung!'
-        : `${totalPacks} paket dipilih • Sisa Kas: ${formatRp(remCash)}`;
+        : `${totalItems} item dipilih • Sisa Kas: ${formatRp(remCash)}`;
       document.getElementById('k-cart-total').textContent = `Total Modal: ${formatRp(totalCost)}`;
 
       const checkoutBtn = document.getElementById('btn-checkout-kulakan');
-      checkoutBtn.disabled = isCourierBusy || totalPacks === 0 || totalCost > state.cash;
-      checkoutBtn.textContent = isCourierBusy ? '🛵 Kurir Jalan...' : `🚚 Pesan (${totalPacks} Paket)`;
+      checkoutBtn.disabled = isCourierBusy || totalItems === 0 || totalCost > state.cash;
+      checkoutBtn.textContent = isCourierBusy ? '🛵 Kurir Jalan...' : `🚚 Pesan (${totalItems} Item)`;
     }
 
     document.getElementById('btn-checkout-kulakan').addEventListener('click', () => {
-      const { totalPacks, totalCost } = getKulakanCartTotals();
-      if (courierOrder || courierLeaving || totalPacks === 0 || totalCost > state.cash) return;
+      const { totalItems, totalCost } = getKulakanCartTotals();
+      if (courierOrder || courierLeaving || totalItems === 0 || totalCost > state.cash) return;
 
       state.cash -= totalCost;
+      state.dailyStats.expense += totalCost;
+
       const orderedItems = {};
-      Object.entries(kulakanCart).forEach(([id, packs]) => {
-        if (packs > 0) {
+      Object.entries(kulakanCart).forEach(([id, qty]) => {
+        if (qty > 0) {
           const item = ITEMS_CONFIG[id];
           const maxCanAdd = Math.max(0, item.max - (state.stock[id] || 0));
-          orderedItems[id] = Math.min(packs * item.pack, maxCanAdd);
+          orderedItems[id] = Math.min(qty, maxCanAdd);
         }
       });
 
@@ -2950,7 +3060,7 @@
       updateHUD();
       saveGame();
       closeModal('modal-kulakan');
-      showToast(`🛵 ${totalPacks} paket kulakan dikirim ke kurir!`);
+      showToast(`🛵 ${totalItems} item kulakan dikirim ke kurir!`);
     });
 
     function receiveCourierDelivery() {
@@ -2966,7 +3076,7 @@
       rebuildStockMeshes();
       updateHUD();
       saveGame();
-      showToast('📦 Paket diambil! Kurir melaju pergi...');
+      showToast('📦 Barang diambil! Kurir melaju pergi...');
     }
 
     document.getElementById('courier-banner').addEventListener('click', () => {
@@ -2994,6 +3104,7 @@
       lvRow.querySelector('button').addEventListener('click', () => {
         if (state.warungLevel >= 3 || state.cash < lvCost) return;
         state.cash -= lvCost;
+        state.dailyStats.expense += lvCost;
         state.warungLevel++;
         playCash();
         showToast(`🎉 Warung naik ke Level ${state.warungLevel}!`);
@@ -3022,6 +3133,7 @@
         row.querySelector('button').addEventListener('click', () => {
           if (unlocked || lockedByLv || state.cash < item.unlockCost) return;
           state.cash -= item.unlockCost;
+          state.dailyStats.expense += item.unlockCost;
           state.unlockedItems[id] = true;
           state.stock[id] = Math.min(item.max, 3);
           playCash();
@@ -3034,6 +3146,61 @@
         list.appendChild(row);
       });
     }
+
+    // Rangkuman harian saat warung tutup pukul 22:00
+    function openDailyRecapModal() {
+      isDayClosingPaused = true;
+      closeModal('modal-kulakan');
+      closeModal('modal-upgrade');
+
+      const income = state.dailyStats.income || 0;
+      const expense = state.dailyStats.expense || 0;
+      const profit = income - expense;
+
+      document.getElementById('recap-title').textContent = `🌙 Warung Tutup — Rangkuman Hari ${state.day}`;
+      document.getElementById('recap-income').textContent = formatRp(income);
+      document.getElementById('recap-expense').textContent = formatRp(expense);
+
+      const profitEl = document.getElementById('recap-profit');
+      profitEl.textContent = (profit >= 0 ? '+' : '') + formatRp(profit);
+      profitEl.style.color = profit >= 0 ? '#4ade80' : '#f87171';
+
+      const soldListEl = document.getElementById('recap-sold-list');
+      soldListEl.innerHTML = '';
+
+      const soldEntries = Object.entries(state.dailyStats.soldItems || {}).filter(([, qty]) => qty > 0);
+      if (soldEntries.length === 0) {
+        soldListEl.innerHTML = '<div style="font-size:11px; color:#a8a29e; padding:4px 0;">Belum ada barang yang terjual hari ini.</div>';
+      } else {
+        soldEntries.forEach(([id, qty]) => {
+          const item = ITEMS_CONFIG[id];
+          if (!item) return;
+          const subtotal = qty * item.sell;
+          const row = document.createElement('div');
+          row.className = 'recap-item-row';
+          row.innerHTML = `
+            <span>${item.icon} ${item.name} <strong>(${qty}x)</strong></span>
+            <span style="color:#4ade80; font-weight:700;">${formatRp(subtotal)}</span>
+          `;
+          soldListEl.appendChild(row);
+        });
+      }
+
+      document.getElementById('btn-next-day-label').textContent = `🌅 Buka Warung Hari ke-${state.day + 1}`;
+      openModal('modal-recap');
+    }
+
+    document.getElementById('btn-next-day').addEventListener('click', () => {
+      state.day++;
+      state.timeMinutes = 8 * 60;
+      state.dailyStats = JSON.parse(JSON.stringify(DEFAULT_DAILY_STATS));
+      isDayClosingPaused = false;
+      closeModal('modal-recap');
+      updateHUD();
+      saveGame();
+      playCash();
+      showToast(`🌅 Hari ke-${state.day} dimulai!`);
+    });
 
     function updateHUD() {
       document.getElementById('hud-day').textContent = `HARI ${state.day}`;
@@ -3096,6 +3263,7 @@
 
     function startGameplay() {
       isPlaying = true;
+      isDayClosingPaused = false;
       forceShowMainMenu();
       document.getElementById('main-menu').classList.add('hidden');
       document.getElementById('main-menu').style.display = 'none';
@@ -3171,12 +3339,14 @@
     });
 
     document.getElementById('btn-open-kulakan').addEventListener('click', () => {
+      if (isDayClosingPaused) return;
       kulakanCart = {};
       renderKulakanModal();
       openModal('modal-kulakan');
     });
 
     document.getElementById('btn-open-upgrade').addEventListener('click', () => {
+      if (isDayClosingPaused) return;
       renderUpgradeModal();
       openModal('modal-upgrade');
     });
@@ -3327,7 +3497,7 @@
           const angle = now * 0.00025;
           camera.position.set(Math.sin(angle) * 5.2 + 1.2, 2.25, -4.8 + Math.cos(angle) * 0.8);
           camera.lookAt(0, 1.45, -0.4);
-        } else {
+        } else if (!isDayClosingPaused) {
           currentYaw += (targetYaw - currentYaw) * Math.min(1, dt * 10);
           camera.up.set(0, 1, 0);
           camera.rotation.order = 'YXZ';
@@ -3337,10 +3507,10 @@
 
           state.timeMinutes += dt * 2.0;
           if (state.timeMinutes >= 22 * 60) {
-            state.day++;
-            state.timeMinutes = 8 * 60;
-            saveGame();
-            showToast(`🌅 Hari ke-${state.day} dimulai!`);
+            state.timeMinutes = 22 * 60;
+            updateHUD();
+            openDailyRecapModal();
+            return;
           }
 
           if (customerWalkState === 'none') {
@@ -3437,7 +3607,7 @@
               }
             } else {
               cBanner.classList.add('arrived');
-              cText.textContent = '📦 Kurir tiba di depan! Ketuk sini / paket untuk bongkar stok!';
+              cText.textContent = '📦 Kurir tiba di depan! Ketuk sini / barang untuk bongkar stok!';
             }
           } else if (courierLeaving) {
             cBanner.classList.add('hidden');
