@@ -1230,7 +1230,7 @@
         <button class="modal-close" data-close="modal-how">✕</button>
       </div>
       <div class="modal-body" style="font-size:11.5px; color:#e7e5e4; line-height:1.55;">
-        <p>1. <strong>Layani Pembeli:</strong> Pembeli berjalan dari kiri/kanan jalan melewati zebra cross. Siapkan barang pesanan di Baki lalu tekan <strong>Serahkan</strong>.</p>
+        <p>1. <strong>Layani Pembeli:</strong> Pembeli berjalan melewati zebra cross kiri lalu menghampiri depan kasir. Siapkan barang di Baki lalu tekan <strong>Serahkan</strong>.</p>
         <p>2. <strong>POV Penjual Lebar:</strong> Geser layar ke kiri/kanan atau tekan tombol arah untuk menengok penuh ke samping rak kiri dan kanan.</p>
         <p>3. <strong>Kulakan Per Item:</strong> Buka menu <strong>Kulakan</strong>, pilih jumlah item satuan sesuai kebutuhan, lalu tekan <strong>Pesan Sekarang</strong>.</p>
         <p>4. <strong>Rangkuman Harian:</strong> Saat pukul 22:00 warung tutup dan menampilkan laporan pendapatan, pengeluaran, serta rincian barang terjual.</p>
@@ -1410,8 +1410,7 @@
           budi: './assets/models/mas_budi.glb'
         },
         courierBike: './assets/models/courier_bike.glb',
-        trafficCar: './assets/models/traffic_car.glb',
-        fridgeDrink: './assets/models/fridge_drink.glb'
+        trafficCar: './assets/models/traffic_car.glb'
       },
       textures: {
         roadAsphalt: './assets/textures/road_asphalt.jpg',
@@ -1640,7 +1639,6 @@
     scene.background = new THREE.Color(0x7dd3fc);
     scene.fog = new THREE.Fog(0x7dd3fc, 24, 68);
 
-    // POV penjual lebih luas & sudut nengok kiri-kanan maksimal ke samping
     const camera = new THREE.PerspectiveCamera(66, window.innerWidth / window.innerHeight, 0.1, 100);
     const CAM_POS_GAME = new THREE.Vector3(0, 1.72, 1.56);
     const CAM_POS_MENU = new THREE.Vector3(4.3, 2.15, -4.6);
@@ -1701,13 +1699,14 @@
       scene.add(dash);
     }
 
-    // Marka penyeberangan (zebra cross) digeser agak ke kiri (X = -1.65)
-    const CROSSWALK_X = -1.65;
-    const CROSSWALK_HALF_W = 1.25;
+    // Marka penyeberangan (zebra cross) di sisi kiri jalan
+    const CROSSWALK_X = -1.35;
+    const CROSSWALK_HALF_W = 1.15;
+    const COUNTER_WAIT_X = 0.25;
 
     for (let i = -3; i <= 3; i++) {
       const stripe = new THREE.Mesh(
-        new THREE.PlaneGeometry(2.4, 0.34),
+        new THREE.PlaneGeometry(2.2, 0.34),
         new THREE.MeshBasicMaterial({ color: 0xf8fafc })
       );
       stripe.rotation.x = -Math.PI / 2;
@@ -1715,31 +1714,32 @@
       scene.add(stripe);
     }
 
+    // Lampu penyeberangan digeser agar terlihat jelas dari kasir (tidak ketutup tembok kiri)
     const pedSignalGroup = new THREE.Group();
-    pedSignalGroup.position.set(CROSSWALK_X - 1.55, 0, -2.55);
+    pedSignalGroup.position.set(CROSSWALK_X - 0.85, 0, -2.55);
 
     const sigPole = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.055, 0.07, 2.75, 12),
+      new THREE.CylinderGeometry(0.05, 0.065, 2.15, 12),
       new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5, roughness: 0.5 })
     );
-    sigPole.position.y = 1.375;
+    sigPole.position.y = 1.075;
     pedSignalGroup.add(sigPole);
 
     const sigBox = new THREE.Mesh(
-      new THREE.BoxGeometry(0.28, 0.56, 0.22),
+      new THREE.BoxGeometry(0.26, 0.52, 0.22),
       new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.6 })
     );
-    sigBox.position.y = 2.55;
+    sigBox.position.y = 1.98;
     pedSignalGroup.add(sigBox);
 
     const redLampMat = new THREE.MeshBasicMaterial({ color: 0x450a0a });
-    const redLampMesh = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 12), redLampMat);
-    redLampMesh.position.set(0, 2.66, 0.12);
+    const redLampMesh = new THREE.Mesh(new THREE.SphereGeometry(0.072, 12, 12), redLampMat);
+    redLampMesh.position.set(0, 2.08, 0.12);
     pedSignalGroup.add(redLampMesh);
 
     const greenLampMat = new THREE.MeshBasicMaterial({ color: 0x22c55e });
-    const greenLampMesh = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 12), greenLampMat);
-    greenLampMesh.position.set(0, 2.43, 0.12);
+    const greenLampMesh = new THREE.Mesh(new THREE.SphereGeometry(0.072, 12, 12), greenLampMat);
+    greenLampMesh.position.set(0, 1.87, 0.12);
     pedSignalGroup.add(greenLampMesh);
 
     scene.add(pedSignalGroup);
@@ -1816,7 +1816,6 @@
     let bannerInsideMesh = null;
     let bannerOutsideMesh = null;
 
-    // Spanduk nama warung diperkecil agar proporsional & tidak menghalangi pandangan ke jalan
     function updateWarungBanner() {
       const title = (state.warungName || 'WARUNG MAJU').toUpperCase();
       const tex = makeLabelTexture('#b91c1c', '#fde047', title, 'SEMBAKO LENGKAP • HARGA MERAKYAT', '#ffffff');
@@ -1841,26 +1840,6 @@
         bannerOutsideMesh.material.needsUpdate = true;
       }
     }
-
-    const fridgeGroup = new THREE.Group();
-    fridgeGroup.position.set(-1.68, 0.12, 1.92);
-
-    const fridgeFallbackGroup = new THREE.Group();
-    const fridgeBody = new THREE.Mesh(
-      new THREE.BoxGeometry(0.88, 1.85, 0.64),
-      new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4, metalness: 0.2 })
-    );
-    fridgeBody.position.y = 0.925;
-    fridgeFallbackGroup.add(fridgeBody);
-
-    const fridgeGlass = new THREE.Mesh(
-      new THREE.BoxGeometry(0.72, 1.32, 0.05),
-      new THREE.MeshPhysicalMaterial({ color: 0xe0f2fe, transparent: true, opacity: 0.42, roughness: 0.1 })
-    );
-    fridgeGlass.position.set(0, 1.05, -0.32);
-    fridgeFallbackGroup.add(fridgeGlass);
-    fridgeGroup.add(fridgeFallbackGroup);
-    warungGroup.add(fridgeGroup);
 
     const counterBase = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.96, 0.85), woodMat);
     counterBase.position.set(0, 0.48, -0.85);
@@ -1911,9 +1890,12 @@
     crossBar.position.set(1.85, 1.92, -0.95);
     warungGroup.add(crossBar);
 
+    // Rak samping digeser mundur ke Z = 1.05 agar ada jarak aman dari meja depan (counter berakhir di Z = -0.36)
+    const SHELF_CENTER_Z = 1.05;
+
     function buildSideShelf(xPos, rotY) {
       const g = new THREE.Group();
-      g.position.set(xPos, 0, 0.55);
+      g.position.set(xPos, 0, SHELF_CENTER_Z);
       g.rotation.y = rotY;
 
       const back = new THREE.Mesh(new THREE.BoxGeometry(2.2, 2.35, 0.06), woodMat);
@@ -1985,9 +1967,10 @@
       t.add(leaves);
       scene.add(t);
     }
-    [-10, -3.2, 4.2, 11.2].forEach(tx => buildTree(tx, -8.9));
+    [-10, -4.2, 4.2, 11.2].forEach(tx => buildTree(tx, -8.9));
 
-    [-9, 0, 9].forEach(lx => {
+    // Tiang lampu jalan seberang dipindah dari tengah (0) ke sisi kiri marka jalan (-2.85)
+    [-11, -2.85, 8.5].forEach(lx => {
       const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.09, 4.2), new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.6 }));
       pole.position.set(lx, 2.1, -7.8);
       scene.add(pole);
@@ -2314,6 +2297,7 @@
       }
       clickableMeshes.length = 0;
 
+      // Mie Instan di Rak Kiri ambalan tengah (disesuaikan dengan SHELF_CENTER_Z = 1.05)
       for (let i = 0; i < state.stock.mie; i++) {
         const col = i % 6;
         const row = Math.floor(i / 6);
@@ -2321,25 +2305,27 @@
           new THREE.BoxGeometry(0.24, 0.28, 0.14),
           new THREE.MeshStandardMaterial({ map: TEX_MIE, roughness: 0.6 })
         );
-        mesh.position.set(-1.95 - row * 0.18, 1.32, -0.35 + col * 0.32);
+        mesh.position.set(-1.95 - row * 0.18, 1.30, (SHELF_CENTER_Z - 0.80) + col * 0.32);
         mesh.rotation.y = Math.PI / 2;
         mesh.userData = { itemId: 'mie' };
         stockGroup.add(mesh);
         clickableMeshes.push(mesh);
       }
 
+      // Beras 5kg di Rak Kiri ambalan bawah
       for (let i = 0; i < state.stock.beras; i++) {
         const mesh = new THREE.Mesh(
           new THREE.BoxGeometry(0.36, 0.52, 0.26),
           new THREE.MeshStandardMaterial({ map: TEX_BERAS, roughness: 0.75 })
         );
-        mesh.position.set(-1.98, 0.49, 0.12 + i * 0.46);
+        mesh.position.set(-1.98, 0.48, (SHELF_CENTER_Z - 0.66) + i * 0.44);
         mesh.rotation.y = Math.PI / 2;
         mesh.userData = { itemId: 'beras' };
         stockGroup.add(mesh);
         clickableMeshes.push(mesh);
       }
 
+      // Kopi Renteng gantung di kanan meja kasir
       for (let i = 0; i < state.stock.kopi; i++) {
         const strand = i % 4;
         const tier = Math.floor(i / 4);
@@ -2353,48 +2339,50 @@
         clickableMeshes.push(mesh);
       }
 
+      // Galon Air di Rak Kanan ambalan tengah (muat pas 4 unit di antara 2 tiang rak)
       for (let i = 0; i < state.stock.galon; i++) {
         const g = new THREE.Group();
         const body = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.2, 0.2, 0.5, 16),
-          new THREE.MeshPhysicalMaterial({ map: TEX_GALON, transparent: true, opacity: 0.88, roughness: 0.2 })
+          new THREE.CylinderGeometry(0.165, 0.165, 0.46, 16),
+          new THREE.MeshStandardMaterial({ map: TEX_GALON, roughness: 0.25 })
         );
-        body.position.y = 0.25;
+        body.position.y = 0.23;
         g.add(body);
 
         const cap = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.07, 0.08, 0.1, 12),
+          new THREE.CylinderGeometry(0.06, 0.07, 0.09, 12),
           new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.5 })
         );
-        cap.position.y = 0.54;
+        cap.position.y = 0.50;
         g.add(cap);
 
-        g.position.set(1.98, 1.16, 0.12 + i * 0.46);
-        g.rotation.y = -Math.PI / 2;
+        g.position.set(1.98, 1.155, (SHELF_CENTER_Z - 0.63) + i * 0.42);
+        g.rotation.y = Math.PI;
         body.userData = { itemId: 'galon' };
         stockGroup.add(g);
         clickableMeshes.push(body);
       }
 
+      // Gas Elpiji 3kg di Rak Kanan ambalan bawah (muat pas 4 tabung di antara 2 tiang rak)
       for (let i = 0; i < state.stock.gas; i++) {
         const g = new THREE.Group();
         const tank = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.19, 0.19, 0.45, 16),
-          new THREE.MeshStandardMaterial({ map: TEX_GAS, roughness: 0.45, metalness: 0.25 })
+          new THREE.CylinderGeometry(0.165, 0.165, 0.42, 16),
+          new THREE.MeshStandardMaterial({ map: TEX_GAS, roughness: 0.45, metalness: 0.2 })
         );
-        tank.position.y = 0.225;
+        tank.position.y = 0.21;
         g.add(tank);
 
         const ring = new THREE.Mesh(
-          new THREE.TorusGeometry(0.085, 0.02, 8, 16),
+          new THREE.TorusGeometry(0.075, 0.018, 8, 16),
           new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.5 })
         );
         ring.rotation.x = Math.PI / 2;
-        ring.position.y = 0.48;
+        ring.position.y = 0.44;
         g.add(ring);
 
-        g.position.set(1.98, 0.22, 0.12 + i * 0.46);
-        g.rotation.y = -Math.PI / 2;
+        g.position.set(1.98, 0.215, (SHELF_CENTER_Z - 0.63) + i * 0.42);
+        g.rotation.y = Math.PI;
         tank.userData = { itemId: 'gas' };
         stockGroup.add(g);
         clickableMeshes.push(tank);
@@ -2691,14 +2679,6 @@
       });
     });
 
-    loadExternalGLTF('fridgeDrink', ASSET_PATHS.models.fridgeDrink, (tplScene) => {
-      const fitted = normalizeAndFitGLTF(cloneGLTFModel(tplScene), 1.85);
-      if (fitted) {
-        fridgeFallbackGroup.visible = false;
-        fridgeGroup.add(fitted);
-      }
-    });
-
     const CUSTOMERS_POOL = [
       { id: 'ojol', name: 'Kang Ujang', role: 'Driver Ojol', avatar: '🛵', modelUrl: ASSET_PATHS.models.customersById.ojol, shirt: 0x16a34a, pants: 0x1e293b, skin: 0xe0a170, hair: 0x1e293b, quote: 'Sat-set ya Bang, lagi ngejar tupo nih!' },
       { id: 'ibu',  name: 'Bu Siti',    role: 'Ibu Rumah Tangga', avatar: '👩', modelUrl: ASSET_PATHS.models.customersById.ibu, shirt: 0xdb2777, pants: 0x831843, skin: 0xf4c298, hair: 0x3f2305, quote: 'Belanja dapur dulu buat masak hari ini.' },
@@ -2926,7 +2906,6 @@
       if (!currentOrder || customerWalkState !== 'waiting') return;
       const earned = tray.reduce((sum, id) => sum + ITEMS_CONFIG[id].sell, 0);
 
-      // Catat pendapatan & jumlah item terjual ke rekap harian
       state.dailyStats.income += earned;
       tray.forEach(id => {
         state.dailyStats.soldItems[id] = (state.dailyStats.soldItems[id] || 0) + 1;
@@ -2937,8 +2916,9 @@
       tray = [];
       currentOrder = null;
       customerExitDir = Math.random() < 0.5 ? -1 : 1;
-      customerWalkState = 'crossing_out';
-      customerGroup.rotation.y = Math.PI;
+      // Pembeli berjalan menyamping dulu balik ke zebra cross kiri sebelum menyeberang pulang
+      customerWalkState = 'side_to_cross_out';
+      customerGroup.rotation.y = -Math.PI / 2;
       nextCustomerTimer = 2.6;
 
       playCash();
@@ -2948,7 +2928,6 @@
       saveGame();
     });
 
-    // Kulakan dihitung per satuan item
     function getKulakanCartTotals() {
       let totalItems = 0;
       let totalCost = 0;
@@ -3147,7 +3126,6 @@
       });
     }
 
-    // Rangkuman harian saat warung tutup pukul 22:00
     function openDailyRecapModal() {
       isDayClosingPaused = true;
       closeModal('modal-kulakan');
@@ -3536,6 +3514,16 @@
 
             if (customerGroup.position.z >= targetZ - 0.02) {
               customerGroup.position.set(CROSSWALK_X, 0, targetZ);
+              customerGroup.rotation.y = Math.PI / 2;
+              customerWalkState = 'side_to_counter';
+            }
+          } else if (customerWalkState === 'side_to_counter') {
+            customerGroup.position.x = Math.min(COUNTER_WAIT_X, customerGroup.position.x + 2.5 * dt);
+            animateWalkingLimbs(now, dt);
+
+            if (customerGroup.position.x >= COUNTER_WAIT_X - 0.02) {
+              customerGroup.position.set(COUNTER_WAIT_X, 0, -1.75);
+              customerGroup.rotation.y = 0;
               resetLimbsPose();
               customerWalkState = 'waiting';
               renderOrderUI();
@@ -3558,12 +3546,22 @@
               state.reputation = Math.max(10, state.reputation - 4);
               currentOrder = null;
               customerExitDir = Math.random() < 0.5 ? -1 : 1;
-              customerWalkState = 'crossing_out';
-              customerGroup.rotation.y = Math.PI;
+              customerWalkState = 'side_to_cross_out';
+              customerGroup.rotation.y = -Math.PI / 2;
               headGroup.rotation.y = 0;
               updateTrayUI();
               nextCustomerTimer = 3.0;
               showToast('😤 Pembeli kelamaan menunggu & pergi!');
+            }
+          } else if (customerWalkState === 'side_to_cross_out') {
+            headGroup.rotation.y = 0;
+            customerGroup.position.x = Math.max(CROSSWALK_X, customerGroup.position.x - 2.5 * dt);
+            animateWalkingLimbs(now, dt);
+
+            if (customerGroup.position.x <= CROSSWALK_X + 0.02) {
+              customerGroup.position.set(CROSSWALK_X, 0, -1.75);
+              customerGroup.rotation.y = Math.PI;
+              customerWalkState = 'crossing_out';
             }
           } else if (customerWalkState === 'crossing_out') {
             headGroup.rotation.y = 0;
