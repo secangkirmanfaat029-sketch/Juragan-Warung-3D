@@ -1313,26 +1313,69 @@
     const gltfLoader = typeof THREE.GLTFLoader === 'function' ? new THREE.GLTFLoader() : null;
     const texLoader = new THREE.TextureLoader();
 
+    function normalizeAndFitGLTF(rawScene, desiredHeight) {
+      const wrapper = new THREE.Group();
+      rawScene.updateMatrixWorld(true);
+
+      rawScene.traverse((child) => {
+        if (child.isMesh) {
+          child.castShadow = true;
+          child.receiveShadow = true;
+          child.frustumCulled = false;
+        }
+      });
+
+      const box = new THREE.Box3();
+      let hasMeshBox = false;
+
+      rawScene.traverse((child) => {
+        if (child.isMesh && child.geometry) {
+          child.geometry.computeBoundingBox();
+          if (child.geometry.boundingBox && !child.geometry.boundingBox.isEmpty()) {
+            const meshBox = child.geometry.boundingBox.clone().applyMatrix4(child.matrixWorld);
+            box.union(meshBox);
+            hasMeshBox = true;
+          }
+        }
+      });
+
+      if (!hasMeshBox || box.isEmpty()) {
+        box.setFromObject(rawScene);
+      }
+
+      const size = new THREE.Vector3();
+      const center = new THREE.Vector3();
+      box.getSize(size);
+      box.getCenter(center);
+
+      let scale = 1;
+      if (size.y > 0.0001) {
+        scale = desiredHeight / size.y;
+      }
+
+      rawScene.scale.multiplyScalar(scale);
+      rawScene.position.set(
+        -center.x * scale,
+        -box.min.y * scale,
+        -center.z * scale
+      );
+
+      wrapper.add(rawScene);
+      return wrapper;
+    }
+
     function loadExternalGLTF(key, url, onLoaded) {
       if (!gltfLoader || !url) return;
       gltfLoader.load(
         url,
         (gltf) => {
           if (gltf && gltf.scene) {
-            gltf.scene.traverse((child) => {
-              if (child.isMesh) {
-                child.castShadow = true;
-                child.receiveShadow = true;
-              }
-            });
             loadedGLTFTemplates[key] = gltf.scene;
             if (typeof onLoaded === 'function') onLoaded(gltf.scene);
           }
         },
         undefined,
-        () => {
-          // Aman: file belum di-upload atau belum tersedia, fallback tetap dipakai
-        }
+        () => {}
       );
     }
 
@@ -1343,20 +1386,12 @@
           url,
           (gltf) => {
             if (gltf && gltf.scene) {
-              gltf.scene.traverse((child) => {
-                if (child.isMesh) {
-                  child.castShadow = true;
-                  child.receiveShadow = true;
-                }
-              });
               loadedGLTFTemplates.customerWargaList.push(gltf.scene);
               if (typeof onAnyLoaded === 'function') onAnyLoaded(gltf.scene);
             }
           },
           undefined,
-          () => {
-            // Aman: salah satu varian belum tersedia atau gagal di-load
-          }
+          () => {}
         );
       });
     }
@@ -1375,22 +1410,8 @@
           targetMat.needsUpdate = true;
         },
         undefined,
-        () => {
-          // Aman: tekstur eksternal belum ada, tetap pakai material bawaan
-        }
+        () => {}
       );
-    }
-
-    function fitModelToHeight(obj, desiredHeight) {
-      const box = new THREE.Box3().setFromObject(obj);
-      const size = new THREE.Vector3();
-      box.getSize(size);
-      if (size.y > 0.001) {
-        const scale = desiredHeight / size.y;
-        obj.scale.multiplyScalar(scale);
-        const updated = new THREE.Box3().setFromObject(obj);
-        obj.position.y -= updated.min.y;
-      }
     }
 
     // ==================== PROCEDURAL TEXTURES ====================
@@ -2078,9 +2099,7 @@
 
       if (!isMotorcycle && loadedGLTFTemplates.trafficCar) {
         fallbackHolder.visible = false;
-        const gltfCar = loadedGLTFTemplates.trafficCar.clone(true);
-        fitModelToHeight(gltfCar, 1.32);
-        g.add(gltfCar);
+        g.add(normalizeAndFitGLTF(loadedGLTFTemplates.trafficCar.clone(true), 1.32));
       }
 
       g.rotation.y = dir === 1 ? 0 : Math.PI;
@@ -2452,9 +2471,8 @@
       customerFallbackGroup.visible = false;
       customerGLTFHolder.visible = true;
       while (customerGLTFHolder.children.length > 0) customerGLTFHolder.remove(customerGLTFHolder.children[0]);
-      const inst = chosen.clone(true);
-      fitModelToHeight(inst, 1.65);
-      customerGLTFHolder.add(inst);
+      const fitted = normalizeAndFitGLTF(chosen.clone(true), 1.65);
+      customerGLTFHolder.add(fitted);
     }
 
     loadCustomerVariants(ASSET_PATHS.models.customerWargaVariants, () => {
@@ -2463,27 +2481,21 @@
 
     loadExternalGLTF('courierBike', ASSET_PATHS.models.courierBike, (tplScene) => {
       courierFallback.visible = false;
-      const inst = tplScene.clone(true);
-      fitModelToHeight(inst, 1.45);
-      courierRoot.add(inst);
+      courierRoot.add(normalizeAndFitGLTF(tplScene.clone(true), 1.45));
     });
 
     loadExternalGLTF('trafficCar', ASSET_PATHS.models.trafficCar, (tplScene) => {
       trafficVehicles.forEach(v => {
         if (!v.isMotorcycle) {
           v.fallbackHolder.visible = false;
-          const inst = tplScene.clone(true);
-          fitModelToHeight(inst, 1.32);
-          v.mesh.add(inst);
+          v.mesh.add(normalizeAndFitGLTF(tplScene.clone(true), 1.32));
         }
       });
     });
 
     loadExternalGLTF('fridgeDrink', ASSET_PATHS.models.fridgeDrink, (tplScene) => {
       fridgeFallbackGroup.visible = false;
-      const inst = tplScene.clone(true);
-      fitModelToHeight(inst, 1.85);
-      fridgeGroup.add(inst);
+      fridgeGroup.add(normalizeAndFitGLTF(tplScene.clone(true), 1.85));
     });
 
     const CUSTOMERS_POOL = [
@@ -3102,6 +3114,7 @@
       leftArmPivot.rotation.x = 0;
       rightArmPivot.rotation.x = 0;
       customerGroup.position.y = 0;
+      customerGLTFHolder.position.y = 0;
     }
 
     function animateWalkingLimbs(now) {
@@ -3176,7 +3189,7 @@
             customerWalkState = 'crossing_in';
           }
         } else if (customerWalkState === 'crossing_in') {
-          const targetZ = -1.85;
+          const targetZ = -1.75;
           customerGroup.position.z = Math.min(targetZ, customerGroup.position.z + 2.5 * dt);
           animateWalkingLimbs(now);
 
