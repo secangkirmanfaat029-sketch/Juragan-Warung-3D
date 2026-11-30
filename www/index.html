@@ -1298,17 +1298,20 @@
       }
     }
 
-    // Pengaman utama agar splash screen tidak pernah stuck
     window.__splashFallbackTimer = setTimeout(() => {
       forceShowMainMenu();
     }, 2400);
 
+    // Mapping 1-per-1 aset model berdasarkan ID karakter pembeli
     const ASSET_PATHS = {
       models: {
-        customerWargaVariants: [
-          './assets/models/customer_warga_1.glb',
-          './assets/models/customer_warga_2.glb'
-        ],
+        customersById: {
+          ojol: './assets/models/kang_ujang.glb',
+          ibu:  './assets/models/bu_siti.glb',
+          rt:   './assets/models/pak_rt.glb',
+          rina: './assets/models/dek_rina.glb',
+          budi: './assets/models/mas_budi.glb'
+        },
         courierBike: './assets/models/courier_bike.glb',
         trafficCar: './assets/models/traffic_car.glb',
         fridgeDrink: './assets/models/fridge_drink.glb'
@@ -1322,7 +1325,7 @@
     };
 
     const loadedGLTFTemplates = {
-      customerWargaList: []
+      customersById: {}
     };
     const gltfLoader = (typeof THREE !== 'undefined' && typeof THREE.GLTFLoader === 'function')
       ? new THREE.GLTFLoader()
@@ -1437,18 +1440,19 @@
       );
     }
 
-    function loadCustomerVariants(urls, onAnyLoaded) {
-      if (!gltfLoader || !Array.isArray(urls)) return;
-      urls.forEach((url) => {
+    function loadCustomerModelsById(mappingObj, onCharacterLoaded) {
+      if (!gltfLoader || !mappingObj) return;
+      Object.entries(mappingObj).forEach(([charId, url]) => {
+        if (!url) return;
         gltfLoader.load(
           url,
           (gltf) => {
             if (gltf && gltf.scene) {
-              loadedGLTFTemplates.customerWargaList.push({
+              loadedGLTFTemplates.customersById[charId] = {
                 scene: gltf.scene,
                 animations: gltf.animations || []
-              });
-              if (typeof onAnyLoaded === 'function') onAnyLoaded();
+              };
+              if (typeof onCharacterLoaded === 'function') onCharacterLoaded(charId);
             }
           },
           undefined,
@@ -2522,22 +2526,23 @@
     applyExternalTexture(ASSET_PATHS.textures.woodPlank, woodMat, 2, 2);
     applyExternalTexture(ASSET_PATHS.textures.roofTile, tileRoofMat, 6, 6);
 
-    function applyRandomCustomerGLTF() {
+    function applyCustomerGLTFById(charId) {
       activeCustomerMixer = null;
       activeCustomerWalkAction = null;
       fallbackLegBones = [];
       fallbackArmBones = [];
 
-      const list = loadedGLTFTemplates.customerWargaList;
-      if (!list || list.length === 0) {
+      const entry = loadedGLTFTemplates.customersById[charId];
+      if (!entry || !entry.scene) {
         customerFallbackGroup.visible = true;
         customerGLTFHolder.visible = false;
+        while (customerGLTFHolder.children.length > 0) customerGLTFHolder.remove(customerGLTFHolder.children[0]);
         return;
       }
 
-      const chosenEntry = list[Math.floor(Math.random() * list.length)];
-      const cloned = cloneGLTFModel(chosenEntry.scene);
-      const fitted = normalizeAndFitGLTF(cloned, 1.65);
+      const desiredH = charId === 'rina' ? 1.52 : 1.65;
+      const cloned = cloneGLTFModel(entry.scene);
+      const fitted = normalizeAndFitGLTF(cloned, desiredH);
 
       if (fitted) {
         customerFallbackGroup.visible = false;
@@ -2545,7 +2550,7 @@
         while (customerGLTFHolder.children.length > 0) customerGLTFHolder.remove(customerGLTFHolder.children[0]);
         customerGLTFHolder.add(fitted);
 
-        const clip = pickWalkClip(chosenEntry.animations);
+        const clip = pickWalkClip(entry.animations);
         if (clip) {
           activeCustomerMixer = new THREE.AnimationMixer(fitted);
           activeCustomerWalkAction = activeCustomerMixer.clipAction(clip);
@@ -2560,9 +2565,9 @@
       }
     }
 
-    loadCustomerVariants(ASSET_PATHS.models.customerWargaVariants, () => {
-      if (customerGroup.visible && !customerGLTFHolder.visible) {
-        applyRandomCustomerGLTF();
+    loadCustomerModelsById(ASSET_PATHS.models.customersById, (loadedCharId) => {
+      if (customerGroup.visible && currentOrder && currentOrder.id === loadedCharId && !customerGLTFHolder.visible) {
+        applyCustomerGLTFById(loadedCharId);
       }
     });
 
@@ -2595,11 +2600,11 @@
     });
 
     const CUSTOMERS_POOL = [
-      { id: 'ojol', name: 'Kang Ujang', role: 'Driver Ojol', avatar: '🛵', shirt: 0x16a34a, pants: 0x1e293b, skin: 0xe0a170, hair: 0x1e293b, quote: 'Sat-set ya Bang, lagi ngejar tupo nih!' },
-      { id: 'ibu',  name: 'Bu Siti',    role: 'Ibu Rumah Tangga', avatar: '👩', shirt: 0xdb2777, pants: 0x831843, skin: 0xf4c298, hair: 0x3f2305, quote: 'Belanja dapur dulu buat masak hari ini.' },
-      { id: 'rt',   name: 'Pak RT',     role: 'Tokoh Warga', avatar: '🧔', shirt: 0x2563eb, pants: 0x0f172a, skin: 0xdba074, hair: 0x94a3b8, quote: 'Warungnya makin rapi aja nih Juragan!' },
-      { id: 'rina', name: 'Dek Rina',   role: 'Pelajar', avatar: '👧', shirt: 0xf8fafc, pants: 0x1d4ed8, skin: 0xf6c9a2, hair: 0x1e293b, quote: 'Jajan dulu Kak sebelum berangkat!' },
-      { id: 'budi', name: 'Mas Budi',   role: 'Karyawan', avatar: '🧑', shirt: 0x7c3aed, pants: 0x334155, skin: 0xe7ae80, hair: 0x0f172a, quote: 'Beli stok buat di kosan ya Bang.' }
+      { id: 'ojol', name: 'Kang Ujang', role: 'Driver Ojol', avatar: '🛵', modelUrl: ASSET_PATHS.models.customersById.ojol, shirt: 0x16a34a, pants: 0x1e293b, skin: 0xe0a170, hair: 0x1e293b, quote: 'Sat-set ya Bang, lagi ngejar tupo nih!' },
+      { id: 'ibu',  name: 'Bu Siti',    role: 'Ibu Rumah Tangga', avatar: '👩', modelUrl: ASSET_PATHS.models.customersById.ibu, shirt: 0xdb2777, pants: 0x831843, skin: 0xf4c298, hair: 0x3f2305, quote: 'Belanja dapur dulu buat masak hari ini.' },
+      { id: 'rt',   name: 'Pak RT',     role: 'Tokoh Warga', avatar: '🧔', modelUrl: ASSET_PATHS.models.customersById.rt, shirt: 0x2563eb, pants: 0x0f172a, skin: 0xdba074, hair: 0x94a3b8, quote: 'Warungnya makin rapi aja nih Juragan!' },
+      { id: 'rina', name: 'Dek Rina',   role: 'Pelajar', avatar: '👧', modelUrl: ASSET_PATHS.models.customersById.rina, shirt: 0xf8fafc, pants: 0x1d4ed8, skin: 0xf6c9a2, hair: 0x1e293b, quote: 'Jajan dulu Kak sebelum berangkat!' },
+      { id: 'budi', name: 'Mas Budi',   role: 'Karyawan', avatar: '🧑', modelUrl: ASSET_PATHS.models.customersById.budi, shirt: 0x7c3aed, pants: 0x334155, skin: 0xe7ae80, hair: 0x0f172a, quote: 'Beli stok buat di kosan ya Bang.' }
     ];
 
     function applyCharacterAppearance(tpl) {
@@ -2614,7 +2619,8 @@
       peciMesh.visible = tpl.id === 'rt';
       backpackMesh.visible = tpl.id === 'rina';
 
-      customerGroup.scale.setScalar(tpl.id === 'rina' ? 0.91 : 1.0);
+      const hasDedicatedGLTF = Boolean(loadedGLTFTemplates.customersById[tpl.id]);
+      customerGroup.scale.setScalar(!hasDedicatedGLTF && tpl.id === 'rina' ? 0.91 : 1.0);
     }
 
     function spawnCustomer() {
@@ -2628,7 +2634,7 @@
 
       const tpl = CUSTOMERS_POOL[Math.floor(Math.random() * CUSTOMERS_POOL.length)];
       applyCharacterAppearance(tpl);
-      applyRandomCustomerGLTF();
+      applyCustomerGLTFById(tpl.id);
 
       customerSideDir = Math.random() < 0.5 ? 1 : -1;
       const startX = -customerSideDir * 24.5;
@@ -3329,7 +3335,6 @@
           camera.rotation.x = -0.14;
           camera.rotation.z = 0;
 
-          // 14 jam dalam game (08:00 - 22:00 = 840 menit) / 420 detik (~7 menit) = 2.0 menit game per detik
           state.timeMinutes += dt * 2.0;
           if (state.timeMinutes >= 22 * 60) {
             state.day++;
