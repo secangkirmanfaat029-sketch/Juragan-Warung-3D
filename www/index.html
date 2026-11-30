@@ -1178,6 +1178,7 @@
 
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/utils/SkeletonUtils.js"></script>
   <script>
     // ==================== AUDIO SYNTHESIZER ====================
     let soundEnabled = true;
@@ -1313,17 +1314,31 @@
     const gltfLoader = typeof THREE.GLTFLoader === 'function' ? new THREE.GLTFLoader() : null;
     const texLoader = new THREE.TextureLoader();
 
+    function cloneGLTFModel(source) {
+      if (THREE.SkeletonUtils && typeof THREE.SkeletonUtils.clone === 'function') {
+        return THREE.SkeletonUtils.clone(source);
+      }
+      return source.clone(true);
+    }
+
     function normalizeAndFitGLTF(rawScene, desiredHeight) {
       const wrapper = new THREE.Group();
       rawScene.updateMatrixWorld(true);
 
+      let meshCount = 0;
       rawScene.traverse((child) => {
         if (child.isMesh) {
+          meshCount++;
           child.castShadow = true;
           child.receiveShadow = true;
           child.frustumCulled = false;
+          if (child.material) {
+            child.material.side = THREE.DoubleSide;
+          }
         }
       });
+
+      if (meshCount === 0) return null;
 
       const box = new THREE.Box3();
       let hasMeshBox = false;
@@ -1348,10 +1363,10 @@
       box.getSize(size);
       box.getCenter(center);
 
-      let scale = 1;
-      if (size.y > 0.0001) {
-        scale = desiredHeight / size.y;
-      }
+      if (!isFinite(size.y) || size.y <= 0.00001) return null;
+
+      const scale = desiredHeight / size.y;
+      if (!isFinite(scale) || scale <= 0) return null;
 
       rawScene.scale.multiplyScalar(scale);
       rawScene.position.set(
@@ -2098,8 +2113,11 @@
       g.add(fallbackHolder);
 
       if (!isMotorcycle && loadedGLTFTemplates.trafficCar) {
-        fallbackHolder.visible = false;
-        g.add(normalizeAndFitGLTF(loadedGLTFTemplates.trafficCar.clone(true), 1.32));
+        const fittedCar = normalizeAndFitGLTF(cloneGLTFModel(loadedGLTFTemplates.trafficCar), 1.32);
+        if (fittedCar) {
+          fallbackHolder.visible = false;
+          g.add(fittedCar);
+        }
       }
 
       g.rotation.y = dir === 1 ? 0 : Math.PI;
@@ -2466,13 +2484,26 @@
 
     function applyRandomCustomerGLTF() {
       const list = loadedGLTFTemplates.customerWargaList;
-      if (!list || list.length === 0) return;
+      if (!list || list.length === 0) {
+        customerFallbackGroup.visible = true;
+        customerGLTFHolder.visible = false;
+        return;
+      }
+
       const chosen = list[Math.floor(Math.random() * list.length)];
-      customerFallbackGroup.visible = false;
-      customerGLTFHolder.visible = true;
-      while (customerGLTFHolder.children.length > 0) customerGLTFHolder.remove(customerGLTFHolder.children[0]);
-      const fitted = normalizeAndFitGLTF(chosen.clone(true), 1.65);
-      customerGLTFHolder.add(fitted);
+      const cloned = cloneGLTFModel(chosen);
+      const fitted = normalizeAndFitGLTF(cloned, 1.65);
+
+      if (fitted) {
+        customerFallbackGroup.visible = false;
+        customerGLTFHolder.visible = true;
+        while (customerGLTFHolder.children.length > 0) customerGLTFHolder.remove(customerGLTFHolder.children[0]);
+        customerGLTFHolder.add(fitted);
+      } else {
+        // Fallback aman jika mesh gagal di-fit
+        customerFallbackGroup.visible = true;
+        customerGLTFHolder.visible = false;
+      }
     }
 
     loadCustomerVariants(ASSET_PATHS.models.customerWargaVariants, () => {
@@ -2480,22 +2511,31 @@
     });
 
     loadExternalGLTF('courierBike', ASSET_PATHS.models.courierBike, (tplScene) => {
-      courierFallback.visible = false;
-      courierRoot.add(normalizeAndFitGLTF(tplScene.clone(true), 1.45));
+      const fitted = normalizeAndFitGLTF(cloneGLTFModel(tplScene), 1.45);
+      if (fitted) {
+        courierFallback.visible = false;
+        courierRoot.add(fitted);
+      }
     });
 
     loadExternalGLTF('trafficCar', ASSET_PATHS.models.trafficCar, (tplScene) => {
       trafficVehicles.forEach(v => {
         if (!v.isMotorcycle) {
-          v.fallbackHolder.visible = false;
-          v.mesh.add(normalizeAndFitGLTF(tplScene.clone(true), 1.32));
+          const fitted = normalizeAndFitGLTF(cloneGLTFModel(tplScene), 1.32);
+          if (fitted) {
+            v.fallbackHolder.visible = false;
+            v.mesh.add(fitted);
+          }
         }
       });
     });
 
     loadExternalGLTF('fridgeDrink', ASSET_PATHS.models.fridgeDrink, (tplScene) => {
-      fridgeFallbackGroup.visible = false;
-      fridgeGroup.add(normalizeAndFitGLTF(tplScene.clone(true), 1.85));
+      const fitted = normalizeAndFitGLTF(cloneGLTFModel(tplScene), 1.85);
+      if (fitted) {
+        fridgeFallbackGroup.visible = false;
+        fridgeGroup.add(fitted);
+      }
     });
 
     const CUSTOMERS_POOL = [
