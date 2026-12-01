@@ -1447,8 +1447,6 @@
     let activeCustomerWalkAction = null;
     let fallbackLegBones = [];
     let fallbackArmBones = [];
-    let gltfRightHandBone = null;
-    let gltfLeftHandBone = null;
 
     function cloneGLTFModel(source) {
       try {
@@ -1471,12 +1469,6 @@
     function collectFallbackLimbBones(rootObj) {
       fallbackLegBones = [];
       fallbackArmBones = [];
-      gltfRightHandBone = null;
-      gltfLeftHandBone = null;
-
-      let bestRightHandScore = 0;
-      let bestLeftHandScore = 0;
-
       rootObj.traverse((node) => {
         const n = (node.name || '').toLowerCase();
         if (!n) return;
@@ -1485,37 +1477,15 @@
         } else if (/(arm|shoulder|forearm|hand|upperarm|rightarm|leftarm)/.test(n) && !/ik|target|pole/.test(n)) {
           fallbackArmBones.push(node);
         }
-
-        const isRight = /(right|_r\b|\.r\b|r_hand|hand_r|rhand)/.test(n);
-        const isLeft = /(left|_l\b|\.l\b|l_hand|hand_l|lhand)/.test(n);
-
-        if (isRight) {
-          let score = 0;
-          if (/hand|wrist|palm|finger|grip/.test(n)) score = 3;
-          else if (/forearm|lowerarm/.test(n)) score = 2;
-          else if (/arm|shoulder/.test(n)) score = 1;
-          if (score > bestRightHandScore) {
-            bestRightHandScore = score;
-            gltfRightHandBone = node;
-          }
-        }
-
-        if (isLeft) {
-          let score = 0;
-          if (/hand|wrist|palm|finger|grip/.test(n)) score = 3;
-          else if (/forearm|lowerarm/.test(n)) score = 2;
-          else if (/arm|shoulder/.test(n)) score = 1;
-          if (score > bestLeftHandScore) {
-            bestLeftHandScore = score;
-            gltfLeftHandBone = node;
-          }
-        }
       });
     }
 
     function normalizeAndFitGLTF(rawScene, desiredHeight) {
       try {
         const wrapper = new THREE.Group();
+        rawScene.position.set(0, 0, 0);
+        rawScene.rotation.set(0, 0, 0);
+        rawScene.scale.set(1, 1, 1);
         rawScene.updateMatrixWorld(true);
 
         let meshCount = 0;
@@ -1561,12 +1531,14 @@
         const scale = desiredHeight / size.y;
         if (!isFinite(scale) || scale <= 0) return null;
 
-        rawScene.scale.multiplyScalar(scale);
+        // Pastikan kaki menempel tepat di y = 0 (tidak nyungsep ke bawah)
+        rawScene.scale.setScalar(scale);
         rawScene.position.set(
           -center.x * scale,
           -box.min.y * scale,
           -center.z * scale
         );
+        rawScene.updateMatrixWorld(true);
 
         wrapper.add(rawScene);
         return wrapper;
@@ -2650,14 +2622,14 @@
     customerGLTFHolder.visible = false;
     customerGroup.add(customerGLTFHolder);
 
-    // Anchor terpisah di tangan kanan & tangan kiri agar barang menempel & ikut ayunan tangan
+    // Anchor terpisah untuk tangan kanan (+X) & tangan kiri (-X) di ketinggian tangan/pinggang
     const rightHandHolder = new THREE.Group();
-    rightHandHolder.position.set(0.32, 0.85, 0.04);
+    rightHandHolder.position.set(0.33, 0.84, 0.04);
     rightHandHolder.visible = false;
     customerGroup.add(rightHandHolder);
 
     const leftHandHolder = new THREE.Group();
-    leftHandHolder.position.set(-0.32, 0.85, 0.04);
+    leftHandHolder.position.set(-0.33, 0.84, 0.04);
     leftHandHolder.visible = false;
     customerGroup.add(leftHandHolder);
 
@@ -2671,12 +2643,12 @@
         side: THREE.DoubleSide
       });
 
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.25, 0.13), bagMat);
-      body.position.y = -0.125;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.24, 0.12), bagMat);
+      body.position.y = -0.12;
       body.castShadow = true;
       bagGroup.add(body);
 
-      const handle = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.012, 8, 16, Math.PI), bagMat);
+      const handle = new THREE.Mesh(new THREE.TorusGeometry(0.068, 0.012, 8, 16, Math.PI), bagMat);
       handle.position.set(0, 0.01, 0);
       bagGroup.add(handle);
 
@@ -2686,17 +2658,17 @@
     function buildCarriedGalonMesh() {
       const g = new THREE.Group();
       const body = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.145, 0.145, 0.42, 16),
+        new THREE.CylinderGeometry(0.14, 0.14, 0.4, 16),
         new THREE.MeshStandardMaterial({ map: TEX_GALON, roughness: 0.25 })
       );
-      body.position.y = -0.19;
+      body.position.y = -0.18;
       body.castShadow = true;
       g.add(body);
 
       const cap = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.055, 0.065, 0.08, 12),
+        new THREE.CylinderGeometry(0.052, 0.062, 0.075, 12),
         new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.5 })
-        );
+      );
       cap.position.y = 0.04;
       g.add(cap);
       return g;
@@ -2705,15 +2677,15 @@
     function buildCarriedGasMesh() {
       const g = new THREE.Group();
       const tank = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.145, 0.145, 0.38, 16),
+        new THREE.CylinderGeometry(0.14, 0.14, 0.36, 16),
         new THREE.MeshStandardMaterial({ map: TEX_GAS, roughness: 0.45, metalness: 0.2 })
       );
-      tank.position.y = -0.19;
+      tank.position.y = -0.18;
       tank.castShadow = true;
       g.add(tank);
 
       const ring = new THREE.Mesh(
-        new THREE.TorusGeometry(0.068, 0.016, 8, 16),
+        new THREE.TorusGeometry(0.065, 0.015, 8, 16),
         new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.5 })
       );
       ring.rotation.x = Math.PI / 2;
@@ -2763,7 +2735,7 @@
       }
 
       const bagColor = BAG_COLORS[Math.floor(Math.random() * BAG_COLORS.length)];
-      const bagScale = Math.min(1.28, 0.95 + otherItems.length * 0.08);
+      const bagScale = Math.min(1.25, 0.95 + otherItems.length * 0.07);
 
       function populateHolder(holder, queue) {
         if (queue.length === 0) return;
@@ -2773,16 +2745,16 @@
           if (kind === 'galon') {
             meshObj = buildCarriedGalonMesh();
             meshObj.position.z = offset;
-            offset += 0.22;
+            offset += 0.2;
           } else if (kind === 'gas') {
             meshObj = buildCarriedGasMesh();
             meshObj.position.z = offset;
-            offset += 0.22;
+            offset += 0.2;
           } else if (kind === 'bag') {
             meshObj = buildShoppingBagMesh(bagColor);
             meshObj.scale.setScalar(bagScale);
             meshObj.position.z = offset;
-            offset += 0.16;
+            offset += 0.15;
           }
           if (meshObj) holder.add(meshObj);
         });
@@ -2793,62 +2765,35 @@
       populateHolder(leftHandHolder, leftQueue);
     }
 
-    const _tmpWorldPos = new THREE.Vector3();
-    const _tmpLocalPos = new THREE.Vector3();
-
     function syncHandHoldersWithHands(swing, now) {
-      customerGroup.updateMatrixWorld(true);
-
       const hasGLTFModel = customerGLTFHolder.visible;
 
       if (rightHandHolder.visible) {
         if (!hasGLTFModel) {
           rightArmPivot.rotation.x = -swing * 0.52 - 0.14;
           rightArmPivot.rotation.z = -0.06;
-          rightHand.getWorldPosition(_tmpWorldPos);
-          _tmpLocalPos.copy(_tmpWorldPos);
-          customerGroup.worldToLocal(_tmpLocalPos);
-          rightHandHolder.position.copy(_tmpLocalPos);
-          rightHandHolder.position.y -= 0.02;
-          rightHandHolder.rotation.x = rightArmPivot.rotation.x * 0.7;
-          rightHandHolder.rotation.z = -swing * 0.05;
-        } else if (gltfRightHandBone) {
-          gltfRightHandBone.getWorldPosition(_tmpWorldPos);
-          _tmpLocalPos.copy(_tmpWorldPos);
-          customerGroup.worldToLocal(_tmpLocalPos);
-          rightHandHolder.position.copy(_tmpLocalPos);
-          rightHandHolder.rotation.x = -swing * 0.35;
-          rightHandHolder.rotation.z = Math.cos(now * 0.013) * 0.04;
-        } else {
-          rightHandHolder.position.set(0.32, 0.85, Math.sin(now * 0.013) * 0.08);
-          rightHandHolder.rotation.x = -swing * 0.35;
-          rightHandHolder.rotation.z = Math.cos(now * 0.013) * 0.04;
         }
+        rightHandHolder.position.set(
+          0.33,
+          0.84,
+          Math.sin(now * 0.013) * 0.08
+        );
+        rightHandHolder.rotation.x = -swing * 0.35;
+        rightHandHolder.rotation.z = Math.cos(now * 0.013) * 0.04;
       }
 
       if (leftHandHolder.visible) {
         if (!hasGLTFModel) {
           leftArmPivot.rotation.x = swing * 0.52 - 0.14;
           leftArmPivot.rotation.z = 0.06;
-          leftHand.getWorldPosition(_tmpWorldPos);
-          _tmpLocalPos.copy(_tmpWorldPos);
-          customerGroup.worldToLocal(_tmpLocalPos);
-          leftHandHolder.position.copy(_tmpLocalPos);
-          leftHandHolder.position.y -= 0.02;
-          leftHandHolder.rotation.x = leftArmPivot.rotation.x * 0.7;
-          leftHandHolder.rotation.z = swing * 0.05;
-        } else if (gltfLeftHandBone) {
-          gltfLeftHandBone.getWorldPosition(_tmpWorldPos);
-          _tmpLocalPos.copy(_tmpWorldPos);
-          customerGroup.worldToLocal(_tmpLocalPos);
-          leftHandHolder.position.copy(_tmpLocalPos);
-          leftHandHolder.rotation.x = swing * 0.35;
-          leftHandHolder.rotation.z = -Math.cos(now * 0.013) * 0.04;
-        } else {
-          leftHandHolder.position.set(-0.32, 0.85, -Math.sin(now * 0.013) * 0.08);
-          leftHandHolder.rotation.x = swing * 0.35;
-          leftHandHolder.rotation.z = -Math.cos(now * 0.013) * 0.04;
         }
+        leftHandHolder.position.set(
+          -0.33,
+          0.84,
+          -Math.sin(now * 0.013) * 0.08
+        );
+        leftHandHolder.rotation.x = swing * 0.35;
+        leftHandHolder.rotation.z = -Math.cos(now * 0.013) * 0.04;
       }
     }
 
@@ -2866,8 +2811,6 @@
       activeCustomerWalkAction = null;
       fallbackLegBones = [];
       fallbackArmBones = [];
-      gltfRightHandBone = null;
-      gltfLeftHandBone = null;
 
       const entry = loadedGLTFTemplates.customersById[charId];
       if (!entry || !entry.scene) {
@@ -2878,7 +2821,7 @@
         return;
       }
 
-      const desiredH = charId === 'rina' ? 1.52 : 1.66;
+      const desiredH = charId === 'rina' ? 1.54 : 1.68;
       const cloned = cloneGLTFModel(entry.scene);
       const fitted = normalizeAndFitGLTF(cloned, desiredH);
 
@@ -3651,6 +3594,8 @@
       customerGroup.position.y = 0;
       customerGLTFHolder.position.y = 0;
       customerGLTFHolder.rotation.x = 0;
+      rightHandHolder.position.set(0.33, 0.84, 0.04);
+      leftHandHolder.position.set(-0.33, 0.84, 0.04);
       rightHandHolder.rotation.set(0, 0, 0);
       leftHandHolder.rotation.set(0, 0, 0);
 
