@@ -1484,9 +1484,7 @@
       try {
         const wrapper = new THREE.Group();
         rawScene.position.set(0, 0, 0);
-        rawScene.rotation.set(0, 0, 0);
         rawScene.scale.set(1, 1, 1);
-        rawScene.updateMatrixWorld(true);
 
         let meshCount = 0;
         rawScene.traverse((child) => {
@@ -1503,6 +1501,8 @@
 
         if (meshCount === 0) return null;
 
+        rawScene.updateMatrixWorld(true);
+
         const box = new THREE.Box3();
         let hasMeshBox = false;
 
@@ -1511,8 +1511,11 @@
             child.geometry.computeBoundingBox();
             if (child.geometry.boundingBox && !child.geometry.boundingBox.isEmpty()) {
               const meshBox = child.geometry.boundingBox.clone().applyMatrix4(child.matrixWorld);
-              box.union(meshBox);
-              hasMeshBox = true;
+              if (isFinite(meshBox.min.x) && isFinite(meshBox.min.y) && isFinite(meshBox.min.z) &&
+                  isFinite(meshBox.max.x) && isFinite(meshBox.max.y) && isFinite(meshBox.max.z)) {
+                box.union(meshBox);
+                hasMeshBox = true;
+              }
             }
           }
         });
@@ -1526,12 +1529,15 @@
         box.getSize(size);
         box.getCenter(center);
 
-        if (!isFinite(size.y) || size.y <= 0.00001) return null;
+        if (!isFinite(size.y) || size.y <= 0.001) return null;
+
+        // Cegah model yang proporsinya tidak normal (misal tinggi/lebar menyimpang ekstrem akibat bone/animasi)
+        const aspectRatio = size.y / Math.max(0.01, Math.max(size.x, size.z));
+        if (!isFinite(aspectRatio) || aspectRatio < 0.35 || aspectRatio > 8.0) return null;
 
         const scale = desiredHeight / size.y;
-        if (!isFinite(scale) || scale <= 0) return null;
+        if (!isFinite(scale) || scale <= 0.0001 || scale > 1000) return null;
 
-        // Pastikan kaki menempel tepat di y = 0 (tidak nyungsep ke bawah)
         rawScene.scale.setScalar(scale);
         rawScene.position.set(
           -center.x * scale,
@@ -2622,7 +2628,6 @@
     customerGLTFHolder.visible = false;
     customerGroup.add(customerGLTFHolder);
 
-    // Anchor terpisah untuk tangan kanan (+X) & tangan kiri (-X) di ketinggian tangan/pinggang
     const rightHandHolder = new THREE.Group();
     rightHandHolder.position.set(0.33, 0.84, 0.04);
     rightHandHolder.visible = false;
@@ -2841,9 +2846,11 @@
         }
         collectFallbackLimbBones(fitted);
       } else {
+        // Fallback aman ke karakter procedural bila GLTF tidak sesuai skala/proporsi
         customerFallbackGroup.visible = true;
         customerGLTFHolder.visible = false;
         customerGroup.scale.setScalar(charId === 'rina' ? 0.84 : 0.92);
+        while (customerGLTFHolder.children.length > 0) customerGLTFHolder.remove(customerGLTFHolder.children[0]);
       }
     }
 
@@ -3591,7 +3598,7 @@
       rightArmPivot.rotation.z = 0;
       torso.rotation.z = 0;
       torso.rotation.x = 0;
-      customerGroup.position.y = 0;
+      customerGroup.position.y = Math.max(0, customerGroup.position.y);
       customerGLTFHolder.position.y = 0;
       customerGLTFHolder.rotation.x = 0;
       rightHandHolder.position.set(0.33, 0.84, 0.04);
@@ -3618,7 +3625,7 @@
       rightLegPivot.rotation.x = -swing;
       leftArmPivot.rotation.x = -swing * 0.65;
       rightArmPivot.rotation.x = swing * 0.65;
-      customerGroup.position.y = Math.abs(Math.sin(now * 0.013)) * 0.035;
+      customerGroup.position.y = Math.max(0, Math.abs(Math.sin(now * 0.013)) * 0.035);
 
       if (activeCustomerMixer && activeCustomerWalkAction) {
         activeCustomerWalkAction.paused = false;
@@ -3662,7 +3669,7 @@
       leftArmPivot.rotation.z = 0.08 + Math.abs(armWave) * 0.09;
       rightArmPivot.rotation.z = -0.08 - Math.abs(armCounter) * 0.1;
 
-      customerGroup.position.y = Math.abs(breath) * (hasItemsInTray ? 0.022 : 0.014);
+      customerGroup.position.y = Math.max(0, Math.abs(breath) * (hasItemsInTray ? 0.022 : 0.014));
 
       if (activeCustomerMixer && activeCustomerWalkAction) {
         activeCustomerWalkAction.paused = false;
@@ -3673,7 +3680,7 @@
       if (customerGLTFHolder.visible) {
         customerGLTFHolder.rotation.y = Math.sin(now * 0.0026 * energy) * 0.18;
         customerGLTFHolder.rotation.x = leanForward * 0.65;
-        customerGLTFHolder.position.y = Math.abs(breath) * (hasItemsInTray ? 0.024 : 0.015);
+        customerGLTFHolder.position.y = Math.max(0, Math.abs(breath) * (hasItemsInTray ? 0.024 : 0.015));
         fallbackArmBones.forEach((b, idx) => {
           b.rotation.x = Math.sin(now * 0.0045 * energy + idx) * (hasItemsInTray ? 0.22 : 0.14);
         });
@@ -3738,7 +3745,7 @@
               : (customerGroup.position.x <= CROSSWALK_X);
 
             if (reachedCrossX) {
-              customerGroup.position.x = CROSSWALK_X;
+              customerGroup.position.set(CROSSWALK_X, 0, -7.25);
               customerGroup.rotation.y = 0;
               customerWalkState = 'crossing_in';
             }
@@ -3805,7 +3812,7 @@
             animateWalkingLimbs(now, dt);
 
             if (customerGroup.position.z <= -7.25) {
-              customerGroup.position.z = -7.25;
+              customerGroup.position.set(CROSSWALK_X, 0, -7.25);
               customerGroup.rotation.y = customerExitDir === 1 ? Math.PI / 2 : -Math.PI / 2;
               customerWalkState = 'side_out';
             }
