@@ -2617,6 +2617,125 @@
     customerGLTFHolder.visible = false;
     customerGroup.add(customerGLTFHolder);
 
+    // Anchor tentengan di tangan/samping badan pembeli (aman untuk GLTF maupun fallback)
+    const carriedItemsHolder = new THREE.Group();
+    carriedItemsHolder.position.set(0.34, 0.78, 0.06);
+    carriedItemsHolder.visible = false;
+    customerGroup.add(carriedItemsHolder);
+
+    const BAG_COLORS = [0xf59e0b, 0x38bdf8, 0xf472b6, 0x4ade80, 0xfef08a];
+
+    function buildShoppingBagMesh(colorHex) {
+      const bagGroup = new THREE.Group();
+      const bagMat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        roughness: 0.65,
+        side: THREE.DoubleSide
+      });
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.27, 0.14), bagMat);
+      body.position.y = -0.135;
+      body.castShadow = true;
+      bagGroup.add(body);
+
+      const handleMat = new THREE.MeshStandardMaterial({
+        color: colorHex,
+        roughness: 0.7,
+        side: THREE.DoubleSide
+      });
+      const handle = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.012, 8, 16, Math.PI), handleMat);
+      handle.position.set(0, 0.01, 0);
+      bagGroup.add(handle);
+
+      return bagGroup;
+    }
+
+    function buildCarriedGalonMesh() {
+      const g = new THREE.Group();
+      const body = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.145, 0.145, 0.42, 16),
+        new THREE.MeshStandardMaterial({ map: TEX_GALON, roughness: 0.25 })
+      );
+      body.position.y = -0.18;
+      body.castShadow = true;
+      g.add(body);
+
+      const cap = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.055, 0.065, 0.08, 12),
+        new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.5 })
+      );
+      cap.position.y = 0.05;
+      g.add(cap);
+      return g;
+    }
+
+    function buildCarriedGasMesh() {
+      const g = new THREE.Group();
+      const tank = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.145, 0.145, 0.38, 16),
+        new THREE.MeshStandardMaterial({ map: TEX_GAS, roughness: 0.45, metalness: 0.2 })
+      );
+      tank.position.y = -0.18;
+      tank.castShadow = true;
+      g.add(tank);
+
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.068, 0.016, 8, 16),
+        new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.5 })
+      );
+      ring.rotation.x = Math.PI / 2;
+      ring.position.y = 0.03;
+      g.add(ring);
+      return g;
+    }
+
+    function clearCarriedItems() {
+      while (carriedItemsHolder.children.length > 0) {
+        carriedItemsHolder.remove(carriedItemsHolder.children[0]);
+      }
+      carriedItemsHolder.visible = false;
+      carriedItemsHolder.rotation.set(0, 0, 0);
+      carriedItemsHolder.position.set(0.34, 0.78, 0.06);
+    }
+
+    function setCarriedItemsFromPurchased(purchasedList) {
+      clearCarriedItems();
+      if (!Array.isArray(purchasedList) || purchasedList.length === 0) return;
+
+      const galonCount = purchasedList.filter(id => id === 'galon').length;
+      const gasCount = purchasedList.filter(id => id === 'gas').length;
+      const otherItems = purchasedList.filter(id => id !== 'galon' && id !== 'gas');
+
+      let zOffset = 0;
+
+      for (let i = 0; i < galonCount; i++) {
+        const galonMesh = buildCarriedGalonMesh();
+        galonMesh.position.z = zOffset;
+        zOffset += 0.22;
+        carriedItemsHolder.add(galonMesh);
+      }
+
+      for (let i = 0; i < gasCount; i++) {
+        const gasMesh = buildCarriedGasMesh();
+        gasMesh.position.z = zOffset;
+        zOffset += 0.22;
+        carriedItemsHolder.add(gasMesh);
+      }
+
+      if (otherItems.length > 0) {
+        const bagColor = BAG_COLORS[Math.floor(Math.random() * BAG_COLORS.length)];
+        const bagMesh = buildShoppingBagMesh(bagColor);
+        const extraScale = Math.min(1.3, 0.95 + otherItems.length * 0.08);
+        bagMesh.scale.setScalar(extraScale);
+        bagMesh.position.z = zOffset;
+        carriedItemsHolder.add(bagMesh);
+      }
+
+      if (carriedItemsHolder.children.length > 0) {
+        carriedItemsHolder.visible = true;
+      }
+    }
+
     customerGroup.position.set(-24.5, 0, -7.25);
     customerGroup.visible = false;
     scene.add(customerGroup);
@@ -2723,6 +2842,8 @@
         nextCustomerTimer = 3.5;
         return;
       }
+
+      clearCarriedItems();
 
       const tpl = CUSTOMERS_POOL[Math.floor(Math.random() * CUSTOMERS_POOL.length)];
       applyCharacterAppearance(tpl);
@@ -2922,6 +3043,8 @@
       tray.forEach(id => {
         state.dailyStats.soldItems[id] = (state.dailyStats.soldItems[id] || 0) + 1;
       });
+
+      setCarriedItemsFromPurchased(tray);
 
       state.cash += earned;
       state.reputation = Math.min(100, state.reputation + 1);
@@ -3312,6 +3435,7 @@
         currentOrder = null;
         customerWalkState = 'none';
         customerGroup.visible = false;
+        clearCarriedItems();
         courierOrder = null;
         courierLeaving = false;
         courierRoot.visible = false;
@@ -3410,6 +3534,7 @@
       customerGroup.position.y = 0;
       customerGLTFHolder.position.y = 0;
       customerGLTFHolder.rotation.x = 0;
+      carriedItemsHolder.rotation.set(0, 0, 0);
 
       if (activeCustomerWalkAction) {
         activeCustomerWalkAction.paused = true;
@@ -3431,6 +3556,11 @@
       leftArmPivot.rotation.x = -swing * 0.65;
       rightArmPivot.rotation.x = swing * 0.65;
       customerGroup.position.y = Math.abs(Math.sin(now * 0.013)) * 0.035;
+
+      if (carriedItemsHolder.visible) {
+        carriedItemsHolder.rotation.x = -swing * 0.35;
+        carriedItemsHolder.rotation.z = Math.cos(now * 0.013) * 0.05;
+      }
 
       if (activeCustomerMixer && activeCustomerWalkAction) {
         activeCustomerWalkAction.paused = false;
@@ -3590,6 +3720,7 @@
               rebuildStockMeshes();
               state.reputation = Math.max(10, state.reputation - 4);
               currentOrder = null;
+              clearCarriedItems();
               customerExitDir = Math.random() < 0.5 ? -1 : 1;
               customerWalkState = 'side_to_cross_out';
               customerGroup.rotation.y = -Math.PI / 2;
@@ -3624,6 +3755,7 @@
 
             if (Math.abs(customerGroup.position.x) >= 24.5) {
               customerGroup.visible = false;
+              clearCarriedItems();
               resetLimbsPose();
               customerWalkState = 'none';
             }
