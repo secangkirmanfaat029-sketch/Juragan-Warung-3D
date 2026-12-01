@@ -1449,9 +1449,11 @@
     let fallbackArmBones = [];
 
     function cloneGLTFModel(source) {
-      if (typeof THREE !== 'undefined' && THREE.SkeletonUtils && typeof THREE.SkeletonUtils.clone === 'function') {
-        return THREE.SkeletonUtils.clone(source);
-      }
+      try {
+        if (typeof THREE !== 'undefined' && THREE.SkeletonUtils && typeof THREE.SkeletonUtils.clone === 'function') {
+          return THREE.SkeletonUtils.clone(source);
+        }
+      } catch (e) {}
       return source.clone(true);
     }
 
@@ -1479,61 +1481,65 @@
     }
 
     function normalizeAndFitGLTF(rawScene, desiredHeight) {
-      const wrapper = new THREE.Group();
-      rawScene.updateMatrixWorld(true);
+      try {
+        const wrapper = new THREE.Group();
+        rawScene.updateMatrixWorld(true);
 
-      let meshCount = 0;
-      rawScene.traverse((child) => {
-        if (child.isMesh) {
-          meshCount++;
-          child.castShadow = true;
-          child.receiveShadow = true;
-          child.frustumCulled = false;
-          if (child.material) {
-            child.material.side = THREE.DoubleSide;
+        let meshCount = 0;
+        rawScene.traverse((child) => {
+          if (child.isMesh) {
+            meshCount++;
+            child.castShadow = true;
+            child.receiveShadow = true;
+            child.frustumCulled = false;
+            if (child.material) {
+              child.material.side = THREE.DoubleSide;
+            }
           }
-        }
-      });
+        });
 
-      if (meshCount === 0) return null;
+        if (meshCount === 0) return null;
 
-      const box = new THREE.Box3();
-      let hasMeshBox = false;
+        const box = new THREE.Box3();
+        let hasMeshBox = false;
 
-      rawScene.traverse((child) => {
-        if (child.isMesh && child.geometry) {
-          child.geometry.computeBoundingBox();
-          if (child.geometry.boundingBox && !child.geometry.boundingBox.isEmpty()) {
-            const meshBox = child.geometry.boundingBox.clone().applyMatrix4(child.matrixWorld);
-            box.union(meshBox);
-            hasMeshBox = true;
+        rawScene.traverse((child) => {
+          if (child.isMesh && child.geometry) {
+            child.geometry.computeBoundingBox();
+            if (child.geometry.boundingBox && !child.geometry.boundingBox.isEmpty()) {
+              const meshBox = child.geometry.boundingBox.clone().applyMatrix4(child.matrixWorld);
+              box.union(meshBox);
+              hasMeshBox = true;
+            }
           }
-        }
-      });
+        });
 
-      if (!hasMeshBox || box.isEmpty()) {
-        box.setFromObject(rawScene);
+        if (!hasMeshBox || box.isEmpty()) {
+          box.setFromObject(rawScene);
+        }
+
+        const size = new THREE.Vector3();
+        const center = new THREE.Vector3();
+        box.getSize(size);
+        box.getCenter(center);
+
+        if (!isFinite(size.y) || size.y <= 0.00001) return null;
+
+        const scale = desiredHeight / size.y;
+        if (!isFinite(scale) || scale <= 0) return null;
+
+        rawScene.scale.multiplyScalar(scale);
+        rawScene.position.set(
+          -center.x * scale,
+          -box.min.y * scale,
+          -center.z * scale
+        );
+
+        wrapper.add(rawScene);
+        return wrapper;
+      } catch (e) {
+        return null;
       }
-
-      const size = new THREE.Vector3();
-      const center = new THREE.Vector3();
-      box.getSize(size);
-      box.getCenter(center);
-
-      if (!isFinite(size.y) || size.y <= 0.00001) return null;
-
-      const scale = desiredHeight / size.y;
-      if (!isFinite(scale) || scale <= 0) return null;
-
-      rawScene.scale.multiplyScalar(scale);
-      rawScene.position.set(
-        -center.x * scale,
-        -box.min.y * scale,
-        -center.z * scale
-      );
-
-      wrapper.add(rawScene);
-      return wrapper;
     }
 
     function loadExternalGLTF(key, url, onLoaded) {
@@ -2630,16 +2636,17 @@
       if (!entry || !entry.scene) {
         customerFallbackGroup.visible = true;
         customerGLTFHolder.visible = false;
+        customerGroup.scale.setScalar(charId === 'rina' ? 0.84 : 0.92);
         while (customerGLTFHolder.children.length > 0) customerGLTFHolder.remove(customerGLTFHolder.children[0]);
         return;
       }
 
-      // Tinggi target diperbesar agar proporsional dengan meja kasir, mobil, dan POV kamera
-      const desiredH = charId === 'rina' ? 1.96 : 2.12;
+      const desiredH = charId === 'rina' ? 1.52 : 1.66;
       const cloned = cloneGLTFModel(entry.scene);
       const fitted = normalizeAndFitGLTF(cloned, desiredH);
 
       if (fitted) {
+        customerGroup.scale.setScalar(1.0);
         customerFallbackGroup.visible = false;
         customerGLTFHolder.visible = true;
         while (customerGLTFHolder.children.length > 0) customerGLTFHolder.remove(customerGLTFHolder.children[0]);
@@ -2657,6 +2664,7 @@
       } else {
         customerFallbackGroup.visible = true;
         customerGLTFHolder.visible = false;
+        customerGroup.scale.setScalar(charId === 'rina' ? 0.84 : 0.92);
       }
     }
 
@@ -2705,9 +2713,6 @@
       hijabGroup.visible = tpl.id === 'ibu';
       peciMesh.visible = tpl.id === 'rt';
       backpackMesh.visible = tpl.id === 'rina';
-
-      const hasDedicatedGLTF = Boolean(loadedGLTFTemplates.customersById[tpl.id]);
-      customerGroup.scale.setScalar(!hasDedicatedGLTF && tpl.id === 'rina' ? 1.12 : 1.22);
     }
 
     function spawnCustomer() {
