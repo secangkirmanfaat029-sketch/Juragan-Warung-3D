@@ -1457,13 +1457,24 @@
       return source.clone(true);
     }
 
+    function sanitizeWalkClip(clip) {
+      if (!clip || !Array.isArray(clip.tracks)) return clip;
+      const safeTracks = clip.tracks.filter(tr => {
+        const name = (tr.name || '').toLowerCase();
+        // Buang track .position agar root/hip/armature tidak melorot ke bawah lantai saat animasi jalan
+        return !name.endsWith('.position');
+      });
+      if (safeTracks.length === 0) return null;
+      return new THREE.AnimationClip(clip.name || 'WalkSafe', clip.duration, safeTracks);
+    }
+
     function pickWalkClip(animations) {
       if (!Array.isArray(animations) || animations.length === 0) return null;
       const walkMatch = animations.find(a => /walk|locomotion|move|step/i.test(a.name || ''));
-      if (walkMatch) return walkMatch;
+      if (walkMatch) return sanitizeWalkClip(walkMatch);
       const runMatch = animations.find(a => /run|jog/i.test(a.name || ''));
-      if (runMatch) return runMatch;
-      return animations[0];
+      if (runMatch) return sanitizeWalkClip(runMatch);
+      return sanitizeWalkClip(animations[0]);
     }
 
     function collectFallbackLimbBones(rootObj) {
@@ -1531,7 +1542,6 @@
 
         if (!isFinite(size.y) || size.y <= 0.001) return null;
 
-        // Cegah model yang proporsinya tidak normal (misal tinggi/lebar menyimpang ekstrem akibat bone/animasi)
         const aspectRatio = size.y / Math.max(0.01, Math.max(size.x, size.z));
         if (!isFinite(aspectRatio) || aspectRatio < 0.35 || aspectRatio > 8.0) return null;
 
@@ -1550,6 +1560,18 @@
         return wrapper;
       } catch (e) {
         return null;
+      }
+    }
+
+    function clampGLTFAboveGround() {
+      if (!customerGLTFHolder.visible || customerGLTFHolder.children.length === 0) return;
+      customerGroup.updateMatrixWorld(true);
+      const box = new THREE.Box3().setFromObject(customerGLTFHolder);
+      if (!box.isEmpty() && isFinite(box.min.y)) {
+        const worldMinY = box.min.y;
+        if (worldMinY < 0.02) {
+          customerGroup.position.y += (0.02 - worldMinY);
+        }
       }
     }
 
@@ -1671,8 +1693,8 @@
     scene.background = new THREE.Color(0x7dd3fc);
     scene.fog = new THREE.Fog(0x7dd3fc, 24, 68);
 
-    const camera = new THREE.PerspectiveCamera(66, window.innerWidth / window.innerHeight, 0.1, 100);
-    const CAM_POS_GAME = new THREE.Vector3(0, 1.72, 1.56);
+    const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 100);
+    const CAM_POS_GAME = new THREE.Vector3(0, 1.82, 1.62);
     const CAM_POS_MENU = new THREE.Vector3(4.3, 2.15, -4.6);
     camera.up.set(0, 1, 0);
     camera.position.copy(CAM_POS_MENU);
@@ -1701,10 +1723,10 @@
     scene.add(ground);
 
     const sidewalkFront = new THREE.Mesh(
-      new THREE.BoxGeometry(90, 0.08, 2.3),
+      new THREE.BoxGeometry(90, 0.08, 2.6),
       new THREE.MeshStandardMaterial({ color: 0xe7e5e4, roughness: 0.85 })
     );
-    sidewalkFront.position.set(0, 0.04, -1.65);
+    sidewalkFront.position.set(0, 0.04, -1.8);
     sidewalkFront.receiveShadow = true;
     scene.add(sidewalkFront);
 
@@ -1733,7 +1755,8 @@
 
     const CROSSWALK_X = -1.35;
     const CROSSWALK_HALF_W = 1.15;
-    const COUNTER_WAIT_X = 0.25;
+    const COUNTER_WAIT_X = 0.35;
+    const COUNTER_WAIT_Z = -2.25;
 
     for (let i = -3; i <= 3; i++) {
       const stripe = new THREE.Mesh(
@@ -1871,22 +1894,22 @@
       }
     }
 
-    const counterBase = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.96, 0.85), woodMat);
-    counterBase.position.set(0, 0.48, -0.85);
+    const counterBase = new THREE.Mesh(new THREE.BoxGeometry(4.8, 0.92, 0.72), woodMat);
+    counterBase.position.set(0, 0.46, -0.78);
     counterBase.castShadow = true;
     counterBase.receiveShadow = true;
     warungGroup.add(counterBase);
 
-    const counterTop = new THREE.Mesh(new THREE.BoxGeometry(4.92, 0.08, 0.98), counterMat);
-    counterTop.position.set(0, 0.98, -0.85);
+    const counterTop = new THREE.Mesh(new THREE.BoxGeometry(4.92, 0.08, 0.84), counterMat);
+    counterTop.position.set(0, 0.94, -0.78);
     counterTop.receiveShadow = true;
     warungGroup.add(counterTop);
 
     const servingMat = new THREE.Mesh(
-      new THREE.BoxGeometry(1.35, 0.025, 0.56),
+      new THREE.BoxGeometry(1.35, 0.025, 0.52),
       new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.6 })
     );
-    servingMat.position.set(0.55, 1.03, -0.82);
+    servingMat.position.set(0.55, 0.99, -0.76);
     warungGroup.add(servingMat);
 
     const glassMat = new THREE.MeshPhysicalMaterial({
@@ -1895,29 +1918,29 @@
       opacity: 0.36,
       roughness: 0.12
     });
-    const etalaseBox = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.54, 0.56), glassMat);
-    etalaseBox.position.set(-0.92, 1.29, -0.82);
+    const etalaseBox = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.52, 0.52), glassMat);
+    etalaseBox.position.set(-0.92, 1.24, -0.76);
     warungGroup.add(etalaseBox);
 
     const etalaseShelf = new THREE.Mesh(
-      new THREE.BoxGeometry(1.18, 0.02, 0.52),
+      new THREE.BoxGeometry(1.18, 0.02, 0.48),
       new THREE.MeshBasicMaterial({ color: 0xbae6fd, transparent: true, opacity: 0.55 })
     );
-    etalaseShelf.position.set(-0.92, 1.28, -0.82);
+    etalaseShelf.position.set(-0.92, 1.23, -0.76);
     warungGroup.add(etalaseShelf);
 
     const poleMat = new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.5, roughness: 0.45 });
     const leftPole = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.95), poleMat);
-    leftPole.position.set(1.42, 1.48, -0.95);
+    leftPole.position.set(1.42, 1.44, -0.88);
     warungGroup.add(leftPole);
 
     const rightPole = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.95), poleMat);
-    rightPole.position.set(2.28, 1.48, -0.95);
+    rightPole.position.set(2.28, 1.44, -0.88);
     warungGroup.add(rightPole);
 
     const crossBar = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.92), poleMat);
     crossBar.rotation.z = Math.PI / 2;
-    crossBar.position.set(1.85, 1.92, -0.95);
+    crossBar.position.set(1.85, 1.88, -0.88);
     warungGroup.add(crossBar);
 
     const SHELF_CENTER_Z = 1.05;
@@ -2358,7 +2381,7 @@
           new THREE.BoxGeometry(0.15, 0.24, 0.04),
           new THREE.MeshStandardMaterial({ map: TEX_KOPI, roughness: 0.5 })
         );
-        mesh.position.set(1.54 + strand * 0.21, 1.74 - tier * 0.26, -0.95);
+        mesh.position.set(1.54 + strand * 0.21, 1.70 - tier * 0.26, -0.88);
         mesh.userData = { itemId: 'kopi' };
         stockGroup.add(mesh);
         clickableMeshes.push(mesh);
@@ -2418,7 +2441,7 @@
           new THREE.BoxGeometry(0.32, 0.14, 0.2),
           new THREE.MeshStandardMaterial({ map: TEX_ROTI, roughness: 0.65 })
         );
-        mesh.position.set(-1.32 + col * 0.38, 1.37, -0.92 + row * 0.22);
+        mesh.position.set(-1.32 + col * 0.38, 1.32, -0.84 + row * 0.22);
         mesh.userData = { itemId: 'roti' };
         stockGroup.add(mesh);
         clickableMeshes.push(mesh);
@@ -2431,7 +2454,7 @@
           new THREE.BoxGeometry(0.3, 0.15, 0.18),
           new THREE.MeshStandardMaterial({ map: TEX_WAFER, roughness: 0.6 })
         );
-        mesh.position.set(-1.32 + col * 0.38, 1.11, -0.92 + row * 0.22);
+        mesh.position.set(-1.32 + col * 0.38, 1.06, -0.84 + row * 0.22);
         mesh.userData = { itemId: 'wafer' };
         stockGroup.add(mesh);
         clickableMeshes.push(mesh);
@@ -2442,7 +2465,7 @@
           new THREE.CylinderGeometry(0.14, 0.14, 0.28, 14),
           new THREE.MeshStandardMaterial({ map: TEX_KERUPUK, roughness: 0.4, metalness: 0.3 })
         );
-        mesh.position.set(-1.82 + (i % 2) * 0.32, 1.16, -0.68 - Math.floor(i / 2) * 0.32);
+        mesh.position.set(-1.82 + (i % 2) * 0.32, 1.12, -0.64 - Math.floor(i / 2) * 0.32);
         mesh.userData = { itemId: 'kerupuk' };
         stockGroup.add(mesh);
         clickableMeshes.push(mesh);
@@ -2453,7 +2476,7 @@
           new THREE.CylinderGeometry(0.09, 0.09, 0.2, 12),
           new THREE.MeshPhysicalMaterial({ map: TEX_PERMEN, transparent: true, opacity: 0.92, roughness: 0.15 })
         );
-        mesh.position.set(-0.22, 1.12, -0.62 - i * 0.21);
+        mesh.position.set(-0.22, 1.08, -0.58 - i * 0.21);
         mesh.userData = { itemId: 'permen' };
         stockGroup.add(mesh);
         clickableMeshes.push(mesh);
@@ -2826,7 +2849,7 @@
         return;
       }
 
-      const desiredH = charId === 'rina' ? 1.54 : 1.68;
+      const desiredH = charId === 'rina' ? 1.48 : 1.62;
       const cloned = cloneGLTFModel(entry.scene);
       const fitted = normalizeAndFitGLTF(cloned, desiredH);
 
@@ -2845,8 +2868,8 @@
           activeCustomerWalkAction.play();
         }
         collectFallbackLimbBones(fitted);
+        clampGLTFAboveGround();
       } else {
-        // Fallback aman ke karakter procedural bila GLTF tidak sesuai skala/proporsi
         customerFallbackGroup.visible = true;
         customerGLTFHolder.visible = false;
         customerGroup.scale.setScalar(charId === 'rina' ? 0.84 : 0.92);
@@ -3599,8 +3622,8 @@
       torso.rotation.z = 0;
       torso.rotation.x = 0;
       customerGroup.position.y = Math.max(0, customerGroup.position.y);
-      customerGLTFHolder.position.y = 0;
-      customerGLTFHolder.rotation.x = 0;
+      customerGLTFHolder.position.set(0, 0, 0);
+      customerGLTFHolder.rotation.set(0, 0, 0);
       rightHandHolder.position.set(0.33, 0.84, 0.04);
       leftHandHolder.position.set(-0.33, 0.84, 0.04);
       rightHandHolder.rotation.set(0, 0, 0);
@@ -3617,6 +3640,7 @@
       fallbackArmBones.forEach((b, idx) => {
         b.rotation.x = (idx % 2 === 0 ? -1 : 1) * 0.04;
       });
+      clampGLTFAboveGround();
     }
 
     function animateWalkingLimbs(now, dt) {
@@ -3640,6 +3664,7 @@
         });
       }
 
+      clampGLTFAboveGround();
       syncHandHoldersWithHands(swing, now);
     }
 
@@ -3685,6 +3710,8 @@
           b.rotation.x = Math.sin(now * 0.0045 * energy + idx) * (hasItemsInTray ? 0.22 : 0.14);
         });
       }
+
+      clampGLTFAboveGround();
     }
 
     function animate(now) {
@@ -3750,12 +3777,11 @@
               customerWalkState = 'crossing_in';
             }
           } else if (customerWalkState === 'crossing_in') {
-            const targetZ = -1.75;
-            customerGroup.position.z = Math.min(targetZ, customerGroup.position.z + 2.5 * dt);
+            customerGroup.position.z = Math.min(COUNTER_WAIT_Z, customerGroup.position.z + 2.5 * dt);
             animateWalkingLimbs(now, dt);
 
-            if (customerGroup.position.z >= targetZ - 0.02) {
-              customerGroup.position.set(CROSSWALK_X, 0, targetZ);
+            if (customerGroup.position.z >= COUNTER_WAIT_Z - 0.02) {
+              customerGroup.position.set(CROSSWALK_X, 0, COUNTER_WAIT_Z);
               customerGroup.rotation.y = Math.PI / 2;
               customerWalkState = 'side_to_counter';
             }
@@ -3764,7 +3790,7 @@
             animateWalkingLimbs(now, dt);
 
             if (customerGroup.position.x >= COUNTER_WAIT_X - 0.02) {
-              customerGroup.position.set(COUNTER_WAIT_X, 0, -1.75);
+              customerGroup.position.set(COUNTER_WAIT_X, 0, COUNTER_WAIT_Z);
               customerGroup.rotation.y = 0;
               resetLimbsPose();
               customerWalkState = 'waiting';
@@ -3802,7 +3828,7 @@
             animateWalkingLimbs(now, dt);
 
             if (customerGroup.position.x <= CROSSWALK_X + 0.02) {
-              customerGroup.position.set(CROSSWALK_X, 0, -1.75);
+              customerGroup.position.set(CROSSWALK_X, 0, COUNTER_WAIT_Z);
               customerGroup.rotation.y = Math.PI;
               customerWalkState = 'crossing_out';
             }
