@@ -1447,6 +1447,8 @@
     let activeCustomerWalkAction = null;
     let fallbackLegBones = [];
     let fallbackArmBones = [];
+    let gltfRightHandBone = null;
+    let gltfLeftHandBone = null;
 
     function cloneGLTFModel(source) {
       try {
@@ -1469,6 +1471,12 @@
     function collectFallbackLimbBones(rootObj) {
       fallbackLegBones = [];
       fallbackArmBones = [];
+      gltfRightHandBone = null;
+      gltfLeftHandBone = null;
+
+      let bestRightHandScore = 0;
+      let bestLeftHandScore = 0;
+
       rootObj.traverse((node) => {
         const n = (node.name || '').toLowerCase();
         if (!n) return;
@@ -1476,6 +1484,31 @@
           fallbackLegBones.push(node);
         } else if (/(arm|shoulder|forearm|hand|upperarm|rightarm|leftarm)/.test(n) && !/ik|target|pole/.test(n)) {
           fallbackArmBones.push(node);
+        }
+
+        const isRight = /(right|_r\b|\.r\b|r_hand|hand_r|rhand)/.test(n);
+        const isLeft = /(left|_l\b|\.l\b|l_hand|hand_l|lhand)/.test(n);
+
+        if (isRight) {
+          let score = 0;
+          if (/hand|wrist|palm|finger|grip/.test(n)) score = 3;
+          else if (/forearm|lowerarm/.test(n)) score = 2;
+          else if (/arm|shoulder/.test(n)) score = 1;
+          if (score > bestRightHandScore) {
+            bestRightHandScore = score;
+            gltfRightHandBone = node;
+          }
+        }
+
+        if (isLeft) {
+          let score = 0;
+          if (/hand|wrist|palm|finger|grip/.test(n)) score = 3;
+          else if (/forearm|lowerarm/.test(n)) score = 2;
+          else if (/arm|shoulder/.test(n)) score = 1;
+          if (score > bestLeftHandScore) {
+            bestLeftHandScore = score;
+            gltfLeftHandBone = node;
+          }
         }
       });
     }
@@ -2617,11 +2650,16 @@
     customerGLTFHolder.visible = false;
     customerGroup.add(customerGLTFHolder);
 
-    // Anchor tentengan di tangan/samping badan pembeli (aman untuk GLTF maupun fallback)
-    const carriedItemsHolder = new THREE.Group();
-    carriedItemsHolder.position.set(0.34, 0.78, 0.06);
-    carriedItemsHolder.visible = false;
-    customerGroup.add(carriedItemsHolder);
+    // Anchor terpisah di tangan kanan & tangan kiri agar barang menempel & ikut ayunan tangan
+    const rightHandHolder = new THREE.Group();
+    rightHandHolder.position.set(0.32, 0.85, 0.04);
+    rightHandHolder.visible = false;
+    customerGroup.add(rightHandHolder);
+
+    const leftHandHolder = new THREE.Group();
+    leftHandHolder.position.set(-0.32, 0.85, 0.04);
+    leftHandHolder.visible = false;
+    customerGroup.add(leftHandHolder);
 
     const BAG_COLORS = [0xf59e0b, 0x38bdf8, 0xf472b6, 0x4ade80, 0xfef08a];
 
@@ -2633,17 +2671,12 @@
         side: THREE.DoubleSide
       });
 
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.27, 0.14), bagMat);
-      body.position.y = -0.135;
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.23, 0.25, 0.13), bagMat);
+      body.position.y = -0.125;
       body.castShadow = true;
       bagGroup.add(body);
 
-      const handleMat = new THREE.MeshStandardMaterial({
-        color: colorHex,
-        roughness: 0.7,
-        side: THREE.DoubleSide
-      });
-      const handle = new THREE.Mesh(new THREE.TorusGeometry(0.075, 0.012, 8, 16, Math.PI), handleMat);
+      const handle = new THREE.Mesh(new THREE.TorusGeometry(0.072, 0.012, 8, 16, Math.PI), bagMat);
       handle.position.set(0, 0.01, 0);
       bagGroup.add(handle);
 
@@ -2656,15 +2689,15 @@
         new THREE.CylinderGeometry(0.145, 0.145, 0.42, 16),
         new THREE.MeshStandardMaterial({ map: TEX_GALON, roughness: 0.25 })
       );
-      body.position.y = -0.18;
+      body.position.y = -0.19;
       body.castShadow = true;
       g.add(body);
 
       const cap = new THREE.Mesh(
         new THREE.CylinderGeometry(0.055, 0.065, 0.08, 12),
         new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.5 })
-      );
-      cap.position.y = 0.05;
+        );
+      cap.position.y = 0.04;
       g.add(cap);
       return g;
     }
@@ -2675,7 +2708,7 @@
         new THREE.CylinderGeometry(0.145, 0.145, 0.38, 16),
         new THREE.MeshStandardMaterial({ map: TEX_GAS, roughness: 0.45, metalness: 0.2 })
       );
-      tank.position.y = -0.18;
+      tank.position.y = -0.19;
       tank.castShadow = true;
       g.add(tank);
 
@@ -2684,18 +2717,22 @@
         new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.5 })
       );
       ring.rotation.x = Math.PI / 2;
-      ring.position.y = 0.03;
+      ring.position.y = 0.02;
       g.add(ring);
       return g;
     }
 
     function clearCarriedItems() {
-      while (carriedItemsHolder.children.length > 0) {
-        carriedItemsHolder.remove(carriedItemsHolder.children[0]);
+      while (rightHandHolder.children.length > 0) {
+        rightHandHolder.remove(rightHandHolder.children[0]);
       }
-      carriedItemsHolder.visible = false;
-      carriedItemsHolder.rotation.set(0, 0, 0);
-      carriedItemsHolder.position.set(0.34, 0.78, 0.06);
+      while (leftHandHolder.children.length > 0) {
+        leftHandHolder.remove(leftHandHolder.children[0]);
+      }
+      rightHandHolder.visible = false;
+      leftHandHolder.visible = false;
+      rightHandHolder.rotation.set(0, 0, 0);
+      leftHandHolder.rotation.set(0, 0, 0);
     }
 
     function setCarriedItemsFromPurchased(purchasedList) {
@@ -2706,33 +2743,112 @@
       const gasCount = purchasedList.filter(id => id === 'gas').length;
       const otherItems = purchasedList.filter(id => id !== 'galon' && id !== 'gas');
 
-      let zOffset = 0;
+      const rightQueue = [];
+      const leftQueue = [];
 
-      for (let i = 0; i < galonCount; i++) {
-        const galonMesh = buildCarriedGalonMesh();
-        galonMesh.position.z = zOffset;
-        zOffset += 0.22;
-        carriedItemsHolder.add(galonMesh);
+      if (galonCount > 0 && gasCount > 0) {
+        rightQueue.push('galon');
+        leftQueue.push('gas');
+        for (let i = 1; i < galonCount; i++) rightQueue.push('galon');
+        for (let i = 1; i < gasCount; i++) leftQueue.push('gas');
+        if (otherItems.length > 0) leftQueue.push('bag');
+      } else if (galonCount > 0) {
+        for (let i = 0; i < galonCount; i++) rightQueue.push('galon');
+        if (otherItems.length > 0) leftQueue.push('bag');
+      } else if (gasCount > 0) {
+        for (let i = 0; i < gasCount; i++) rightQueue.push('gas');
+        if (otherItems.length > 0) leftQueue.push('bag');
+      } else if (otherItems.length > 0) {
+        rightQueue.push('bag');
       }
 
-      for (let i = 0; i < gasCount; i++) {
-        const gasMesh = buildCarriedGasMesh();
-        gasMesh.position.z = zOffset;
-        zOffset += 0.22;
-        carriedItemsHolder.add(gasMesh);
+      const bagColor = BAG_COLORS[Math.floor(Math.random() * BAG_COLORS.length)];
+      const bagScale = Math.min(1.28, 0.95 + otherItems.length * 0.08);
+
+      function populateHolder(holder, queue) {
+        if (queue.length === 0) return;
+        let offset = 0;
+        queue.forEach((kind) => {
+          let meshObj = null;
+          if (kind === 'galon') {
+            meshObj = buildCarriedGalonMesh();
+            meshObj.position.z = offset;
+            offset += 0.22;
+          } else if (kind === 'gas') {
+            meshObj = buildCarriedGasMesh();
+            meshObj.position.z = offset;
+            offset += 0.22;
+          } else if (kind === 'bag') {
+            meshObj = buildShoppingBagMesh(bagColor);
+            meshObj.scale.setScalar(bagScale);
+            meshObj.position.z = offset;
+            offset += 0.16;
+          }
+          if (meshObj) holder.add(meshObj);
+        });
+        holder.visible = true;
       }
 
-      if (otherItems.length > 0) {
-        const bagColor = BAG_COLORS[Math.floor(Math.random() * BAG_COLORS.length)];
-        const bagMesh = buildShoppingBagMesh(bagColor);
-        const extraScale = Math.min(1.3, 0.95 + otherItems.length * 0.08);
-        bagMesh.scale.setScalar(extraScale);
-        bagMesh.position.z = zOffset;
-        carriedItemsHolder.add(bagMesh);
+      populateHolder(rightHandHolder, rightQueue);
+      populateHolder(leftHandHolder, leftQueue);
+    }
+
+    const _tmpWorldPos = new THREE.Vector3();
+    const _tmpLocalPos = new THREE.Vector3();
+
+    function syncHandHoldersWithHands(swing, now) {
+      customerGroup.updateMatrixWorld(true);
+
+      const hasGLTFModel = customerGLTFHolder.visible;
+
+      if (rightHandHolder.visible) {
+        if (!hasGLTFModel) {
+          rightArmPivot.rotation.x = -swing * 0.52 - 0.14;
+          rightArmPivot.rotation.z = -0.06;
+          rightHand.getWorldPosition(_tmpWorldPos);
+          _tmpLocalPos.copy(_tmpWorldPos);
+          customerGroup.worldToLocal(_tmpLocalPos);
+          rightHandHolder.position.copy(_tmpLocalPos);
+          rightHandHolder.position.y -= 0.02;
+          rightHandHolder.rotation.x = rightArmPivot.rotation.x * 0.7;
+          rightHandHolder.rotation.z = -swing * 0.05;
+        } else if (gltfRightHandBone) {
+          gltfRightHandBone.getWorldPosition(_tmpWorldPos);
+          _tmpLocalPos.copy(_tmpWorldPos);
+          customerGroup.worldToLocal(_tmpLocalPos);
+          rightHandHolder.position.copy(_tmpLocalPos);
+          rightHandHolder.rotation.x = -swing * 0.35;
+          rightHandHolder.rotation.z = Math.cos(now * 0.013) * 0.04;
+        } else {
+          rightHandHolder.position.set(0.32, 0.85, Math.sin(now * 0.013) * 0.08);
+          rightHandHolder.rotation.x = -swing * 0.35;
+          rightHandHolder.rotation.z = Math.cos(now * 0.013) * 0.04;
+        }
       }
 
-      if (carriedItemsHolder.children.length > 0) {
-        carriedItemsHolder.visible = true;
+      if (leftHandHolder.visible) {
+        if (!hasGLTFModel) {
+          leftArmPivot.rotation.x = swing * 0.52 - 0.14;
+          leftArmPivot.rotation.z = 0.06;
+          leftHand.getWorldPosition(_tmpWorldPos);
+          _tmpLocalPos.copy(_tmpWorldPos);
+          customerGroup.worldToLocal(_tmpLocalPos);
+          leftHandHolder.position.copy(_tmpLocalPos);
+          leftHandHolder.position.y -= 0.02;
+          leftHandHolder.rotation.x = leftArmPivot.rotation.x * 0.7;
+          leftHandHolder.rotation.z = swing * 0.05;
+        } else if (gltfLeftHandBone) {
+          gltfLeftHandBone.getWorldPosition(_tmpWorldPos);
+          _tmpLocalPos.copy(_tmpWorldPos);
+          customerGroup.worldToLocal(_tmpLocalPos);
+          leftHandHolder.position.copy(_tmpLocalPos);
+          leftHandHolder.rotation.x = swing * 0.35;
+          leftHandHolder.rotation.z = -Math.cos(now * 0.013) * 0.04;
+        } else {
+          leftHandHolder.position.set(-0.32, 0.85, -Math.sin(now * 0.013) * 0.08);
+          leftHandHolder.rotation.x = swing * 0.35;
+          leftHandHolder.rotation.z = -Math.cos(now * 0.013) * 0.04;
+        }
       }
     }
 
@@ -2750,6 +2866,8 @@
       activeCustomerWalkAction = null;
       fallbackLegBones = [];
       fallbackArmBones = [];
+      gltfRightHandBone = null;
+      gltfLeftHandBone = null;
 
       const entry = loadedGLTFTemplates.customersById[charId];
       if (!entry || !entry.scene) {
@@ -2777,9 +2895,8 @@
           activeCustomerWalkAction = activeCustomerMixer.clipAction(clip);
           activeCustomerWalkAction.setLoop(THREE.LoopRepeat, Infinity);
           activeCustomerWalkAction.play();
-        } else {
-          collectFallbackLimbBones(fitted);
         }
+        collectFallbackLimbBones(fitted);
       } else {
         customerFallbackGroup.visible = true;
         customerGLTFHolder.visible = false;
@@ -3534,7 +3651,8 @@
       customerGroup.position.y = 0;
       customerGLTFHolder.position.y = 0;
       customerGLTFHolder.rotation.x = 0;
-      carriedItemsHolder.rotation.set(0, 0, 0);
+      rightHandHolder.rotation.set(0, 0, 0);
+      leftHandHolder.rotation.set(0, 0, 0);
 
       if (activeCustomerWalkAction) {
         activeCustomerWalkAction.paused = true;
@@ -3557,11 +3675,6 @@
       rightArmPivot.rotation.x = swing * 0.65;
       customerGroup.position.y = Math.abs(Math.sin(now * 0.013)) * 0.035;
 
-      if (carriedItemsHolder.visible) {
-        carriedItemsHolder.rotation.x = -swing * 0.35;
-        carriedItemsHolder.rotation.z = Math.cos(now * 0.013) * 0.05;
-      }
-
       if (activeCustomerMixer && activeCustomerWalkAction) {
         activeCustomerWalkAction.paused = false;
         activeCustomerWalkAction.play();
@@ -3574,6 +3687,8 @@
           b.rotation.x = (idx % 2 === 0 ? -1 : 1) * swing * 0.55;
         });
       }
+
+      syncHandHoldersWithHands(swing, now);
     }
 
     function animateWaitingIdle(now, dt) {
